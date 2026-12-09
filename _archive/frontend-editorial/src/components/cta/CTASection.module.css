@@ -1,0 +1,109 @@
+.section {
+  position: relative;
+  background: var(--c-black);
+  color: var(--c-on-dark);
+  overflow: hidden;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+/* A single raking light from the left. */
+.light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    70% 120% at 12% 50%,
+    rgba(237, 90, 31, 0.14) 0%,
+    rgba(237, 90, 31, 0) 58%
+  );
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-8);
+  }
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 9vw, 7rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--c-on-dark);
+  display: flex;
+  align-items: baseline;
+  gap: 0.1em;
+}
+
+.dot {
+  color: var(--c-accent);
+}
+
+.copy {
+  margin-top: var(--s-5);
+  font-size: var(--t-lead);
+  line-height: 1.55;
+  color: var(--c-on-dark-muted);
+  max-width: 34ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  align-items: center;
+}
+
+/* ------------------------------------------------------------- meta row */
+
+.meta {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(var(--s-7), 6vw, var(--s-8));
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--c-on-dark-line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+
+@media (min-width: 760px) {
+  .meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--c-on-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-on-dark-faint);
+}

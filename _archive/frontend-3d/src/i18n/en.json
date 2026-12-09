@@ -1,0 +1,155 @@
+{
+  "brand": {
+    "name": "KAWN",
+    "tagline": "The house that thinks."
+  },
+  "nav": {
+    "home": "Home",
+    "solar": "Solar",
+    "ev": "Electric",
+    "robots": "Robots",
+    "smart": "Smart Home",
+    "compare": "Compare",
+    "help": "Help me choose",
+    "cart": "Cart",
+    "orders": "Orders",
+    "admin": "Admin",
+    "menu": "Menu",
+    "close": "Close",
+    "skipToContent": "Skip to content",
+    "language": "العربية"
+  },
+  "journey": {
+    "establish": "One house. Four systems. Everything talking.",
+    "scrollHint": "Scroll to explore",
+    "skipIntro": "Skip intro",
+    "enterDepartment": "Enter {{name}}",
+    "loading": "Building the KAWN world",
+    "loadingPercent": "{{percent}}%"
+  },
+  "departments": {
+    "solar": {
+      "title": "Solar Energy",
+      "tagline": "Generation that pays attention.",
+      "headline": "The roof earns its keep."
+    },
+    "ev": {
+      "title": "Electric Vehicles",
+      "tagline": "Built around the battery.",
+      "headline": "The garage is a power station."
+    },
+    "robots": {
+      "title": "Home Robots",
+      "tagline": "Machines that read the room.",
+      "headline": "A pair of hands that never tires."
+    },
+    "smart": {
+      "title": "Smart Home",
+      "tagline": "Spaces that respond before you ask.",
+      "headline": "Every room, paying attention."
+    }
+  },
+  "home": {
+    "fallbackTitle": "Explore KAWN",
+    "fallbackLead": "The full 3D tour is turned off on this device. Everything is still here.",
+    "view3d": "Switch to the 3D tour",
+    "viewSimple": "Switch to the simple view",
+    "simpleLead": "You are on the simple view. The full 3D tour of the house is one button away."
+  },
+  "common": {
+    "explore": "Explore",
+    "addToCart": "Add to cart",
+    "from": "From",
+    "comingInPhase": "Arrives in phase {{phase}}",
+    "backHome": "Back to KAWN",
+    "notFoundTitle": "Nothing here yet.",
+    "notFoundBody": "That route is reserved for a part of KAWN that has not been built yet.",
+    "inStock": "In stock",
+    "preOrder": "Pre-order"
+  },
+  "a11y": {
+    "scene": "Interactive 3D view of the KAWN house. A simple view with the same content is available.",
+    "toggleLanguage": "Switch language",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "department": {
+    "count_one": "{{count}} product",
+    "count_other": "{{count}} products",
+    "inStockOnly": "In stock only",
+    "sort": "Sort",
+    "sortFeatured": "Featured",
+    "sortPriceAsc": "Price, low to high",
+    "sortPriceDesc": "Price, high to low",
+    "empty": "Nothing matches that filter."
+  },
+  "product": {
+    "variant": "Variant",
+    "addOns": "Add-ons",
+    "specs": "Specifications",
+    "faq": "FAQ",
+    "related": "Related products",
+    "total": "Total",
+    "payableNow": "Payable now",
+    "ofTotal": "of {{total}}",
+    "reserve": "Reserve with deposit",
+    "added": "Added to cart",
+    "noModel": "No 3D model for this product yet.",
+    "viewInAr": "View in your space",
+    "viewerLoading": "Loading viewer",
+    "viewerFailed": "The 3D viewer could not load. Specifications are below.",
+    "hotspotHint": "Tap a point to learn more"
+  },
+  "solar": {
+    "calc": {
+      "cta": "Size my system",
+      "eyebrow": "Solar calculator",
+      "title": "What would your roof produce?",
+      "lead": "Two numbers you already know — last month’s bill, and roughly how much roof you have. Everything else is stated below, so you can check the arithmetic.",
+      "billLabel": "Monthly electricity bill",
+      "billHint": "About {{kwh}} kWh a month at {{tariff}} EGP per kWh.",
+      "roofLabel": "Roof area available",
+      "roofHint": "Assumes {{usable}}% of it is usable, and {{area}} m² per panel.",
+      "m2": "m²",
+      "panels": "Panels",
+      "systemSize": "System size",
+      "kw": "kW",
+      "monthlySaving": "Saved per month",
+      "payback": "Pays for itself in",
+      "years": "{{years}} years",
+      "co2": "CO₂ avoided per year",
+      "tonnes": "t",
+      "cost": "Installed cost",
+      "coverage": "Share of your usage covered",
+      "roofLimited": "Your roof is the limit here, not your bill — it holds {{max}} panels.",
+      "lifetime": "Around {{amount}} over 25 years, allowing for the tariff rising.",
+      "tooSmall": "That roof is too small for even one panel. Try a larger area.",
+      "requestQuote": "Request a quote",
+      "assumptions": "What this assumes",
+      "assumeSun": "{{hours}} hours of usable sun a day",
+      "assumeLoss": "{{percent}}% system losses — inverter, heat, dust and cloud",
+      "assumePanel": "{{watts}} W panels",
+      "assumeCost": "{{cost}} per kW installed",
+      "assumeRise": "Electricity prices rising {{percent}}% a year",
+      "disclaimer": "An estimate, not a quotation. Real output depends on shading, orientation, roof pitch and your actual consumption pattern. A site visit settles all four."
+    },
+    "quote": {
+      "title": "Request a quote",
+      "lead": "An engineer calls to arrange a site visit. The sizing above travels with your request.",
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "governorate": "Governorate",
+      "notes": "Anything we should know",
+      "optional": "(optional)",
+      "submit": "Send request",
+      "attached": "Attached to this request: {{panels}} panels, {{kw}} kW, {{cost}}.",
+      "errName": "Please enter your name.",
+      "errPhone": "Please enter a valid Egyptian mobile number.",
+      "errEmail": "That email address does not look right.",
+      "errGovernorate": "Please enter your governorate.",
+      "readyTitle": "Ready to send",
+      "readyBody": "This is exactly what will be submitted. Nothing has been sent yet — the quotes endpoint arrives with the backend in phase 4, and showing you a success message before then would be a lie."
+    }
+  }
+}

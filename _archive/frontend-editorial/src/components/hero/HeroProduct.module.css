@@ -1,0 +1,138 @@
+/*
+ * Three nested elements, one transform each. This is intentional: the pointer
+ * parallax, the scroll drift and the idle float all animate `transform`
+ * simultaneously, and a single element cannot hold three independent ones.
+ * Splitting them also keeps each animation on its own compositor layer.
+ *
+ *   .anchor   absolute position + pointer parallax
+ *     .drift  scroll-driven departure
+ *       .float  idle floating + hover
+ */
+
+.anchor {
+  position: absolute;
+  width: var(--hp-size, 260px);
+  /* Products are decoration behind the type, except where they are hoverable. */
+  pointer-events: none;
+  z-index: 1;
+}
+
+.drift {
+  width: 100%;
+}
+
+.float {
+  position: relative;
+  width: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+  /* The hint of a pedestal: a soft shadow under the artwork. */
+  filter: drop-shadow(0 26px 34px rgba(26, 26, 29, 0.1));
+  transition: filter var(--d-slow) var(--e-out);
+}
+
+.float:hover {
+  filter: drop-shadow(0 34px 44px rgba(26, 26, 29, 0.16));
+}
+
+/* The SVG defines the box; the canvas is laid over it. Keeping the SVG in
+   flow means the layout never shifts when the model finishes loading. */
+.stack {
+  position: relative;
+  width: 100%;
+}
+
+.art {
+  width: 100%;
+  height: auto;
+  transition: opacity 600ms var(--e-out);
+}
+
+.artFaded {
+  opacity: 0;
+}
+
+.canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  /* The wrapper owns hover and click - the canvas must not swallow them. */
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- caption */
+
+/*
+ * The label only exists on hover/focus. A permanent caption on four floating
+ * objects would turn the hero into a diagram; on hover it becomes an
+ * inspectable product instead.
+ */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  /* No `transform` here on purpose: Framer Motion animates this element and
+     writes the whole transform inline, which would silently drop a CSS
+     translate. The -50% centring is passed as a motion `x` instead. */
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0.5rem 0.875rem;
+  background: var(--c-white);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-sm);
+  white-space: nowrap;
+}
+
+.captionDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  flex: none;
+}
+
+.captionName {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--c-ink);
+}
+
+.captionCategory {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ash);
+}
+
+/* ---------------------------------------------------- responsive sizes */
+
+/* Objects shrink a step ahead of the rails so they stay mostly on-screen
+   rather than being cropped to a sliver. */
+@media (max-width: 1279px) {
+  .anchor {
+    width: calc(var(--hp-size, 260px) * 0.84);
+  }
+}
+
+@media (max-width: 1023px) {
+  .anchor {
+    width: calc(var(--hp-size, 260px) * 0.72);
+  }
+}
+
+@media (max-width: 639px) {
+  /* Mobile: the object is in the flow and its slot owns the width. */
+  .anchor {
+    width: 100%;
+  }
+
+  .caption {
+    display: none;
+  }
+}

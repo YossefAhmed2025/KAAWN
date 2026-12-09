@@ -1,0 +1,282 @@
+.section {
+  position: relative;
+  background: var(--surface-dark);
+  color: var(--c-on-dark);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* A single soft overhead light. This is the only large dark surface on the
+   page, so the lighting does the work that colour does elsewhere. */
+.light {
+  position: absolute;
+  top: -22%;
+  left: 50%;
+  width: min(1100px, 120%);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(246, 245, 243, 0.085) 0%,
+    rgba(246, 245, 243, 0) 62%
+  );
+  pointer-events: none;
+}
+
+.layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: clamp(var(--s-7), 6vw, var(--s-9));
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+}
+
+/* ---------------------------------------------------------------- copy */
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.tick {
+  width: 28px;
+  height: 1px;
+  background: var(--c-accent);
+}
+
+.label {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  color: var(--c-on-dark-faint);
+}
+
+.code {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--c-on-dark);
+  display: block;
+  margin-bottom: var(--s-5);
+}
+
+.headline {
+  font-size: var(--t-display-m);
+  font-weight: 500;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-display);
+  text-transform: uppercase;
+  color: var(--c-on-dark);
+}
+
+.headline span {
+  display: block;
+}
+
+.copy {
+  margin-top: var(--s-6);
+  font-size: var(--t-lead);
+  line-height: 1.6;
+  color: var(--c-on-dark-muted);
+  max-width: 38ch;
+}
+
+.highlights {
+  margin-top: var(--s-6);
+  display: grid;
+  gap: var(--s-3);
+}
+
+.highlight {
+  display: flex;
+  gap: var(--s-4);
+  align-items: baseline;
+  font-size: var(--t-small);
+  color: var(--c-on-dark-muted);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--c-on-dark-line);
+}
+
+.highlightDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  flex: none;
+  transform: translateY(-3px);
+}
+
+.actions {
+  margin-top: var(--s-7);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+}
+
+/* -------------------------------------------------------------- stage */
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(380px, 52vw, 620px);
+}
+
+.product {
+  position: relative;
+  z-index: 2;
+  width: min(62%, 330px);
+}
+
+/* Floor reflection, not a glow: a compressed ellipse directly beneath. */
+.floor {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  width: 62%;
+  height: 54px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(246, 245, 243, 0.1) 0%,
+    rgba(246, 245, 243, 0) 72%
+  );
+  z-index: 1;
+}
+
+/* Concentric rings on the floor, suggesting a scanned space.
+   The centring and the tilt are passed as motion values (x / rotateX), not a
+   CSS transform: Framer animates this element's scale and writes the full
+   transform inline, which would overwrite anything declared here. */
+.ring {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  border: 1px solid var(--c-on-dark-line);
+  border-radius: 50%;
+  z-index: 0;
+}
+
+/* ------------------------------------------------------ technical labels */
+
+/* The containing block for the floating labels, and the single in-view
+   trigger that staggers them. */
+.tagField {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tag {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  white-space: nowrap;
+}
+
+.tagBody {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--c-on-dark-line);
+  border-radius: var(--r-pill);
+  background: rgba(12, 12, 14, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.tagText {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-on-dark);
+}
+
+.tagDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  flex: none;
+}
+
+/* The connector that ties a label to the product. */
+.tagLine {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--c-on-dark-line),
+    rgba(246, 245, 243, 0.42)
+  );
+  transform-origin: left;
+}
+
+.tagLineFlip {
+  background: linear-gradient(
+    to left,
+    var(--c-on-dark-line),
+    rgba(246, 245, 243, 0.42)
+  );
+  transform-origin: right;
+}
+
+/* Below 1000px the labels stop floating and become a plain list - an
+   absolutely positioned label field does not survive a narrow column.
+   Exactly one of the two treatments is ever displayed. */
+.tagList {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+@media (max-width: 999px) {
+  .tagList {
+    display: grid;
+  }
+
+  .tagField {
+    display: none;
+  }
+}
+
+.tagListItem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--c-on-dark-line);
+  border-radius: var(--r-md);
+}
+
+@media (max-width: 999px) {
+  .stage {
+    min-height: 340px;
+  }
+
+  .product {
+    width: min(54%, 260px);
+  }
+}
+
+@media (max-width: 420px) {
+  .tagList {
+    grid-template-columns: 1fr;
+  }
+}

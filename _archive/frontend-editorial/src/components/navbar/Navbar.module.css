@@ -1,0 +1,328 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-nav);
+  /* The bar paints its own background via the motion style; the border is
+     animated separately so it can fade in rather than snap on. */
+  border-bottom: 1px solid transparent;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+  height: var(--nav-h);
+  transition: height var(--d-base) var(--e-out);
+}
+
+.compact .inner {
+  height: var(--nav-h-compact);
+}
+
+/* Safari needs the prefixed property; Framer sets the unprefixed one inline. */
+.compact {
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ------------------------------------------------------------ wordmark */
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  /* Nudge the optical centre: the tracking adds space after the final N. */
+  margin-right: -0.3em;
+}
+
+.brandDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  flex: none;
+  /* Sits on the baseline rather than the middle - reads more deliberate. */
+  margin-bottom: -0.1em;
+}
+
+/* ---------------------------------------------------------------- links */
+
+.links {
+  display: none;
+  align-items: center;
+  gap: clamp(var(--s-5), 2.4vw, var(--s-7));
+}
+
+@media (min-width: 900px) {
+  .links {
+    display: flex;
+  }
+}
+
+.link {
+  position: relative;
+  font-size: var(--t-small);
+  font-weight: 450;
+  letter-spacing: 0.01em;
+  color: var(--c-slate);
+  padding-block: var(--s-2);
+  transition: color var(--d-fast) var(--e-out);
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-base) var(--e-out);
+}
+
+.link:hover {
+  color: var(--c-ink);
+}
+
+.link:hover::after {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------- actions */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  height: 40px;
+  padding-inline: var(--s-4);
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  transition: background-color var(--d-fast) var(--e-out);
+}
+
+.iconButton:hover {
+  background: rgba(26, 26, 29, 0.055);
+}
+
+.iconLabel {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .iconLabel {
+    display: inline;
+  }
+}
+
+/* The menu button is the only one visible below 900px. */
+.menuButton {
+  display: inline-flex;
+}
+
+@media (min-width: 900px) {
+  .menuButton {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------------- mobile menu */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  background: var(--c-paper);
+  display: flex;
+  flex-direction: column;
+  padding: var(--gutter);
+  padding-top: calc(var(--nav-h) + var(--s-6));
+}
+
+.sheetClose {
+  position: absolute;
+  top: calc((var(--nav-h) - 40px) / 2);
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+}
+
+.sheetLinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.sheetLink {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 3rem);
+  font-weight: 500;
+  letter-spacing: var(--ls-display);
+  text-transform: uppercase;
+  color: var(--c-ink);
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--c-line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.sheetIndex {
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  color: var(--c-ash);
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+.sheetFoot {
+  margin-top: auto;
+  padding-top: var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.sheetMeta {
+  font-size: var(--t-small);
+  color: var(--c-ash);
+}
+
+/* --------------------------------------------------------- search field */
+
+.searchBar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-menu);
+  background: var(--c-white);
+  border-bottom: 1px solid var(--c-line);
+  box-shadow: var(--sh-md);
+}
+
+.searchInner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  height: var(--nav-h);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-lead);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-heading);
+  color: var(--c-ink);
+  padding-block: var(--s-3);
+}
+
+.searchInput::placeholder {
+  color: var(--c-ash);
+}
+
+.searchInput:focus {
+  outline: none;
+}
+
+.searchHint {
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ash);
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .searchHint {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------- search results */
+
+.results {
+  border-top: 1px solid var(--c-line);
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  padding-block: var(--s-4);
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  width: 100%;
+  padding: var(--s-3) 0;
+  text-align: left;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.resultRow:last-child {
+  border-bottom: 0;
+}
+
+.resultThumb {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: var(--r-md);
+  background: var(--c-mist);
+  padding: 6px;
+  display: grid;
+  place-items: center;
+}
+
+.resultName {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c-ink);
+}
+
+.resultType {
+  font-size: var(--t-small);
+  color: var(--c-ash);
+}
+
+.resultMeta {
+  margin-left: auto;
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ash);
+  flex: none;
+}
+
+.empty {
+  padding: var(--s-5) 0;
+  font-size: var(--t-small);
+  color: var(--c-ash);
+}

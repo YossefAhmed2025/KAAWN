@@ -1,0 +1,89 @@
+.head {
+  display: grid;
+  gap: var(--s-5);
+  margin-bottom: clamp(var(--s-7), 6vw, var(--s-9));
+}
+
+/* Default: label and heading stacked on the left, lead text beside them on
+   wide screens. The two-column form is what keeps big headings from pushing
+   the body copy miles down the page. */
+.split {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--s-8);
+  }
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.tick {
+  width: 28px;
+  height: 1px;
+  background: var(--c-accent);
+  flex: none;
+}
+
+/* Each line of the heading is its own block, so breaks are intentional
+   rather than whatever the container width happens to produce. */
+.title span {
+  display: block;
+}
+
+.title {
+  font-size: var(--t-display-m);
+  font-weight: 500;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-heading);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.titleCased {
+  text-transform: none;
+  letter-spacing: var(--ls-heading);
+}
+
+.lead {
+  font-size: var(--t-lead);
+  line-height: 1.55;
+  color: var(--c-slate);
+  max-width: var(--max-w-text);
+}
+
+/* Centred variant, for the cinematic full-width sections. */
+.center {
+  justify-items: center;
+  text-align: center;
+}
+
+.center .labelRow {
+  justify-content: center;
+}
+
+.center .lead {
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------- dark surface */
+
+.onDark .title {
+  color: var(--c-on-dark);
+}
+
+.onDark .lead {
+  color: var(--c-on-dark-muted);
+}
+
+.onDark .labelRow :global(.kawn-label) {
+  color: var(--c-on-dark-faint);
+}

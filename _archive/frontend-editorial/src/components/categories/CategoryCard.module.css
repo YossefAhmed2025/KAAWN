@@ -1,0 +1,152 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(380px, 38vw, 480px);
+  padding: clamp(var(--s-5), 2.4vw, var(--s-7));
+  background: var(--surface-raised);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color var(--d-slow) var(--e-out), box-shadow var(--d-slow) var(--e-out);
+}
+
+.card:hover {
+  border-color: var(--c-line-strong);
+  box-shadow: var(--sh-lg);
+}
+
+/* The orange accent that appears on hover - a left edge rule, not a glow. */
+.accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--c-accent);
+  transform-origin: top;
+}
+
+/* ------------------------------------------------------------- top row */
+
+.top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.index {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--c-ash);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ash);
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+}
+
+/* -------------------------------------------------------------- visual */
+
+.art {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 150px;
+  margin-block: var(--s-5);
+  display: grid;
+  place-items: center;
+}
+
+.artInner {
+  /* Pinned with insets - see the note in ProductCard.module.css for why
+     width/height sizing cannot be trusted with drawings of mixed proportions. */
+  position: absolute;
+  inset: 2% 14%;
+  filter: drop-shadow(0 20px 30px rgba(26, 26, 29, 0.09));
+}
+
+/* A soft pedestal behind the artwork so it does not float on bare white. */
+.pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 70%;
+  height: 46%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    60% 100% at 50% 100%,
+    var(--c-mist) 0%,
+    rgba(243, 242, 239, 0) 72%
+  );
+  z-index: -1;
+}
+
+/* -------------------------------------------------------------- bottom */
+
+.body {
+  position: relative;
+  z-index: 2;
+}
+
+.title {
+  font-size: clamp(1.375rem, 2.1vw, 1.875rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  margin-bottom: var(--s-3);
+}
+
+.copy {
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--c-slate);
+  max-width: 30ch;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+
+.footRule {
+  flex: 1;
+  height: 1px;
+  background: var(--c-line);
+  transform-origin: left;
+}
+
+@media (max-width: 639px) {
+  .card {
+    min-height: 0;
+  }
+
+  .art {
+    min-height: 140px;
+  }
+
+  .artInner {
+    inset: 3% 22%;
+  }
+}

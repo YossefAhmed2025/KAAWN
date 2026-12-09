@@ -1,0 +1,27 @@
+{
+  "name": "kawn-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "KAWN - futuristic product discovery platform. React + Vite homepage.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify": "vite build --ssr scripts/render-check.jsx --outDir .verify --logLevel error && node .verify/render-check.js"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "14.14.0",
+    "lucide-react": "1.84.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.0",
+    "vite": "8.4.0"
+  }
+}

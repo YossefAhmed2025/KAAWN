@@ -1,0 +1,208 @@
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: var(--nav-h);
+  padding-bottom: var(--s-8);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/*
+ * The stage is a three-column grid: [left rail] [centre column] [right rail].
+ *
+ * This is the structural reason the floating products can never collide with
+ * the headline. Objects live inside a rail and are anchored to the rail's INNER
+ * edge (left-rail objects by `right`, right-rail objects by `left`), so any
+ * object wider than its rail overflows outward, off the side of the screen,
+ * and is clipped by the section. Percentage positions measured against the
+ * viewport - the obvious approach - break the moment the viewport narrows
+ * enough for the side space to be thinner than the artwork.
+ */
+.stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr min(44rem, 100%) 1fr;
+  align-items: center;
+  min-height: min(74svh, 700px);
+}
+
+.rail {
+  position: relative;
+  align-self: stretch;
+  /* Rails are scenery; only the products inside them take pointer events. */
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------- centre column */
+
+.center {
+  grid-column: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.3vw, 1.0625rem);
+  font-weight: 700;
+  letter-spacing: 0.56em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  /* Compensate for the trailing tracking so it stays optically centred. */
+  margin-left: 0.56em;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.labelLine {
+  width: 22px;
+  height: 1px;
+  background: var(--c-line-strong);
+}
+
+.headline {
+  font-size: var(--t-display-l);
+  font-weight: 500;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-display);
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+
+.headline span {
+  display: block;
+}
+
+.lead {
+  margin-top: var(--s-6);
+  font-size: var(--t-lead);
+  line-height: 1.6;
+  color: var(--c-slate);
+  max-width: 34rem;
+  text-wrap: balance;
+}
+
+.actions {
+  margin-top: clamp(var(--s-6), 3vw, var(--s-7));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------ scroll cue */
+
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-6);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  z-index: 2;
+}
+
+.cueLabel {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  color: var(--c-ash);
+}
+
+.cueTrack {
+  position: relative;
+  width: 1px;
+  height: 46px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+
+.cueBead {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 18px;
+  background: var(--c-accent);
+}
+
+/* ------------------------------------------------------ mobile product */
+
+/* On mobile the single product sits in the flow under the copy rather than
+   floating behind it - a floating object behind stacked type is unreadable. */
+.mobileProductSlot {
+  position: relative;
+  width: min(72%, 250px);
+  margin: var(--s-7) auto 0;
+  align-self: center;
+}
+
+/* --------------------------------------------------------------- tiers */
+
+/*
+ * The centre column narrows before the rails do, which keeps the rails wide
+ * enough to hold most of an object instead of cropping it to a sliver.
+ */
+@media (max-width: 1279px) {
+  .stage {
+    grid-template-columns: 1fr min(36rem, 100%) 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .stage {
+    grid-template-columns: 1fr min(32rem, 100%) 1fr;
+    min-height: min(66svh, 560px);
+  }
+}
+
+@media (max-width: 639px) {
+  .hero {
+    min-height: auto;
+    padding-top: calc(var(--nav-h) + var(--s-8));
+    padding-bottom: var(--s-9);
+  }
+
+  .stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .center {
+    grid-column: 1;
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .wordmark {
+    margin-left: 0;
+  }
+
+  .lead {
+    text-wrap: pretty;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .cue {
+    display: none;
+  }
+}

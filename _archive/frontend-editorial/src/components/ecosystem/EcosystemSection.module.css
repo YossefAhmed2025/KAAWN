@@ -1,0 +1,203 @@
+.section {
+  position: relative;
+  background: var(--surface-page);
+}
+
+.layout {
+  display: grid;
+  gap: clamp(var(--s-7), 5vw, var(--s-9));
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+@media (min-width: 1040px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+}
+
+/* ---------------------------------------------------------------- facts */
+
+.facts {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-6);
+}
+
+.fact {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-line);
+}
+
+.factTitle {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--c-ink);
+  margin-bottom: var(--s-2);
+}
+
+.factBody {
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--c-slate);
+  max-width: 42ch;
+}
+
+/* -------------------------------------------------------------- diagram */
+
+.diagram {
+  position: relative;
+  width: 100%;
+  /* A fixed ratio keeps the node positions (which are percentages) stable. */
+  aspect-ratio: 5 / 4;
+  min-height: 320px;
+}
+
+/*
+ * The coordinate field the node percentages resolve against.
+ *
+ * A node is up to 112px wide and sits at x: 90%, so its own half-width plus
+ * the plate's bleed need ~70px of room beyond that point - which a 350px
+ * phone simply does not have, and the page gains a horizontal scrollbar.
+ * Insetting the field pulls the outer nodes inward while still letting their
+ * labels spill into the diagram's margin, so nothing is clipped and nothing
+ * escapes the viewport.
+ */
+.field {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 767px) {
+  .field {
+    inset: 6% 17%;
+  }
+}
+
+@media (max-width: 479px) {
+  .field {
+    inset: 6% 21%;
+  }
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------------------------------------------------------------- nodes */
+
+.node {
+  position: absolute;
+  /* Centring is passed as motion x/y, not a CSS transform - Framer animates
+     this element's scale and writes the whole transform inline, which would
+     drop a translate declared here. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  text-align: center;
+  width: max-content;
+  max-width: 150px;
+  /* Own stacking context, so the plate can sit behind this node's own text
+     instead of dropping behind the section background. */
+  isolation: isolate;
+}
+
+.marker {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--c-white);
+  border: 1.5px solid var(--c-line-strong);
+}
+
+.markerCore {
+  width: 19px;
+  height: 19px;
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+}
+
+/* The expanding ring on the centre node. */
+.pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--c-accent-line);
+}
+
+.nodeLabel {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+
+.nodeCoreLabel {
+  font-size: var(--t-label);
+}
+
+.nodeProduct {
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--c-accent);
+}
+
+.nodeDetail {
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  color: var(--c-ash);
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .nodeDetail {
+    display: block;
+  }
+}
+
+/* A plate behind each node so the wires do not run through the text. It sits
+   at z-index 0 and the node's content at 1, inside the node's own stacking
+   context - z-index:-1 would push it behind the section background and make it
+   invisible. */
+.plate {
+  position: absolute;
+  inset: -10px -14px;
+  background: var(--surface-page);
+  border-radius: var(--r-md);
+  z-index: 0;
+}
+
+.marker,
+.nodeLabel,
+.nodeProduct,
+.nodeDetail {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 639px) {
+  .diagram {
+    aspect-ratio: 1 / 1;
+  }
+
+  .node {
+    max-width: 112px;
+  }
+
+  /* The spans between nodes are short here, so a plate sized for desktop
+     swallows most of the wire. Tighten it to keep the connections readable. */
+  .plate {
+    inset: -5px -7px;
+  }
+}

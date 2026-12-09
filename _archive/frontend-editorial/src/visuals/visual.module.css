@@ -1,0 +1,38 @@
+/**
+ * Shared palette for the drawn product visuals.
+ *
+ * The SVGs reference these custom properties instead of literal colours, which
+ * is what lets the same drawing sit on the light page and inside a dark section
+ * without a second copy of the artwork. Add `.onDark` to flip it.
+ */
+
+.visual {
+  --v-shell-light: #ffffff;
+  --v-shell: #e9e7e3;
+  --v-shell-deep: #d6d3cd;
+  --v-trim: #b9b5ae;
+  --v-dark: #2a2a2e;
+  --v-dark-deep: #16161a;
+  --v-line: rgba(26, 26, 29, 0.14);
+  --v-accent: #ed5a1f;
+  --v-glass: #3a3a40;
+  --v-shadow: rgba(26, 26, 29, 0.16);
+
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.onDark {
+  --v-shell-light: #3c3c43;
+  --v-shell: #2e2e34;
+  --v-shell-deep: #242429;
+  --v-trim: #4a4a52;
+  --v-dark: #121216;
+  --v-dark-deep: #0b0b0e;
+  --v-line: rgba(246, 245, 243, 0.16);
+  --v-accent: #ff6a2c;
+  --v-glass: #0e0e12;
+  --v-shadow: rgba(0, 0, 0, 0.5);
+}

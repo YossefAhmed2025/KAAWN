@@ -1,0 +1,114 @@
+/**
+ * KAWN design tokens.
+ *
+ * Every colour, type size, space step, radius, shadow and easing used anywhere
+ * in the app is declared here. Components never hardcode a value. If you want
+ * to restyle KAWN, this file and global.css are the only two you need to open.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- colour */
+  /* Neutral spine: paper at the top, ink at the bottom. */
+  --c-white: #ffffff;
+  --c-paper: #faf9f7; /* off-white, very slightly warm - the page base */
+  --c-mist: #f3f2ef; /* very light gray - alternating section bands */
+  --c-fog: #ebe9e5; /* light gray - inset panels, image beds */
+  --c-line: #e1dfda; /* hairline borders */
+  --c-line-strong: #cfccc6;
+  --c-ash: #9b9893; /* muted text, labels */
+  --c-slate: #5a5854; /* body text on light */
+  --c-ink: #1a1a1d; /* dark charcoal - headings */
+  --c-black: #0c0c0e; /* near-black sections */
+  --c-black-soft: #15151a;
+
+  /* KAWN orange. Used for action, focus and a single accent per surface. */
+  --c-accent: #ed5a1f;
+  --c-accent-hot: #d84a12;
+  --c-accent-tint: rgba(237, 90, 31, 0.1);
+  --c-accent-line: rgba(237, 90, 31, 0.32);
+
+  /* Inverted set, for the dark sections. */
+  --c-on-dark: #f6f5f3;
+  --c-on-dark-muted: rgba(246, 245, 243, 0.62);
+  --c-on-dark-faint: rgba(246, 245, 243, 0.34);
+  --c-on-dark-line: rgba(246, 245, 243, 0.14);
+
+  /* --------------------------------------------------------------- surface */
+  --surface-page: var(--c-paper);
+  --surface-raised: var(--c-white);
+  --surface-sunken: var(--c-mist);
+  --surface-dark: var(--c-black);
+
+  /* ------------------------------------------------------------ typography */
+  --font-display: 'Space Grotesk', 'Segoe UI Variable Display', 'Segoe UI',
+    system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+    -apple-system, sans-serif;
+
+  /* Fluid editorial scale. Lower bound = 360px viewport, upper = 1600px. */
+  --t-display-xl: clamp(3.25rem, 11vw, 10.5rem);
+  --t-display-l: clamp(2.5rem, 7vw, 6rem);
+  --t-display-m: clamp(2rem, 4.6vw, 3.75rem);
+  --t-display-s: clamp(1.625rem, 3vw, 2.5rem);
+  --t-lead: clamp(1.0625rem, 1.45vw, 1.375rem);
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-label: 0.6875rem;
+  --t-micro: 0.625rem;
+
+  --lh-display: 0.92;
+  --lh-heading: 1.08;
+  --lh-body: 1.65;
+
+  --ls-display: -0.035em;
+  --ls-heading: -0.02em;
+  --ls-label: 0.16em;
+  --ls-label-wide: 0.26em;
+
+  /* ----------------------------------------------------------------- space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --s-11: 11rem;
+
+  /* Section rhythm - generous, and it breathes more on large screens. */
+  --section-y: clamp(5rem, 11vw, 11rem);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --max-w: 1600px;
+  --max-w-text: 46ch;
+
+  /* ---------------------------------------------------------------- shape */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 10px;
+  --r-lg: 18px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Shadows stay soft and low-contrast. Nothing glows. */
+  --sh-sm: 0 1px 2px rgba(18, 18, 20, 0.04), 0 2px 8px rgba(18, 18, 20, 0.03);
+  --sh-md: 0 2px 6px rgba(18, 18, 20, 0.04), 0 12px 28px rgba(18, 18, 20, 0.06);
+  --sh-lg: 0 4px 12px rgba(18, 18, 20, 0.05), 0 28px 64px rgba(18, 18, 20, 0.09);
+  --sh-product: 0 32px 64px -24px rgba(18, 18, 20, 0.28);
+
+  /* --------------------------------------------------------------- motion */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --e-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --d-fast: 180ms;
+  --d-base: 320ms;
+  --d-slow: 620ms;
+
+  /* ----------------------------------------------------------------- misc */
+  --nav-h: 76px;
+  --nav-h-compact: 60px;
+  --z-nav: 100;
+  --z-menu: 110;
+}

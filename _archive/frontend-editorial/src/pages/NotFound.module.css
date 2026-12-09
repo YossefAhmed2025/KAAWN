@@ -1,0 +1,137 @@
+.page {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: var(--nav-h);
+  padding-bottom: var(--s-8);
+  background: var(--surface-page);
+}
+
+.layout {
+  display: grid;
+  gap: clamp(var(--s-6), 5vw, var(--s-8));
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+.code {
+  font-family: var(--font-display);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label-wide);
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.title {
+  margin-top: var(--s-5);
+  font-size: var(--t-display-m);
+  font-weight: 500;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-display);
+  text-transform: uppercase;
+  color: var(--c-ink);
+}
+
+.title span {
+  display: block;
+}
+
+.copy {
+  margin-top: var(--s-5);
+  font-size: var(--t-lead);
+  line-height: 1.6;
+  color: var(--c-slate);
+  max-width: 44ch;
+}
+
+.path {
+  display: inline-block;
+  margin-top: var(--s-5);
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  letter-spacing: 0.04em;
+  color: var(--c-ink);
+  background: var(--c-mist);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  word-break: break-all;
+}
+
+.actions {
+  margin-top: var(--s-7);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+}
+
+/* ----------------------------------------------- resolved product panel */
+
+.panel {
+  padding: clamp(var(--s-5), 2.4vw, var(--s-7));
+  background: var(--surface-raised);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+}
+
+.panelLabel {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ash);
+}
+
+.panelArt {
+  width: min(62%, 210px);
+  margin: var(--s-5) auto;
+}
+
+.panelName {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--c-ink);
+}
+
+.panelType {
+  font-size: var(--t-small);
+  color: var(--c-slate);
+  margin-top: var(--s-1);
+}
+
+.panelSpecs {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--c-line);
+}
+
+.panelSpec {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  font-size: var(--t-small);
+}
+
+.panelSpecKey {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-ash);
+}
+
+.panelSpecValue {
+  color: var(--c-ink);
+  font-weight: 500;
+}

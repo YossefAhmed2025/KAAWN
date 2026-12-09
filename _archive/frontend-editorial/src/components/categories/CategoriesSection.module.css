@@ -1,0 +1,52 @@
+.section {
+  position: relative;
+  background: var(--surface-page);
+}
+
+/* Hairline that visually continues the hero's structural verticals into this
+   section, so the two do not read as separate pages. */
+.seam {
+  position: absolute;
+  top: calc(-1 * var(--section-y));
+  left: 50%;
+  width: 1px;
+  height: var(--section-y);
+  background: linear-gradient(to bottom, rgba(26, 26, 29, 0), rgba(26, 26, 29, 0.1));
+}
+
+.grid {
+  display: grid;
+  gap: clamp(var(--s-4), 1.6vw, var(--s-5));
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------- footnote */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--c-line);
+}
+
+.footNote {
+  font-size: var(--t-small);
+  color: var(--c-ash);
+  max-width: 48ch;
+}

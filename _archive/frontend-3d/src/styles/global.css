@@ -1,0 +1,264 @@
+@import 'tailwindcss';
+
+/**
+ * KAWN design system.
+ *
+ * Tailwind v4 is configured in CSS, not a JS file. Every token declared in
+ * @theme becomes both a CSS variable and a utility class, so `--color-base`
+ * and `bg-base` are the same value declared once.
+ *
+ * Dark by default: the whole product is a deep base stage and the product is
+ * the only bright thing in it.
+ */
+
+@theme {
+  /* ------------------------------------------------------------- surface */
+  /*
+   * Three colours, from the brand palette: a near-black with a faint cold
+   * cast, one warm amber, and an off-white. Everything else on this page is a
+   * step between them - there is no fourth hue anywhere in the system.
+   */
+  --color-base: #0d1215;
+  --color-base-900: #080b0d;
+  --color-base-800: #131a1e;
+  --color-base-700: #1b2429;
+  --color-base-600: #253137;
+  --color-base-500: #324048;
+
+  /* Hairlines and glass edges. */
+  --color-edge: oklch(from #f9f9f9 l c h / 10%);
+  --color-edge-strong: oklch(from #f9f9f9 l c h / 20%);
+
+  /* ---------------------------------------------------------------- text */
+  --color-ink: #f9f9f9;
+  --color-ink-muted: oklch(from #f9f9f9 l c h / 64%);
+  --color-ink-faint: oklch(from #f9f9f9 l c h / 38%);
+
+  /* ------------------------------------------------------------- brand */
+  /*
+   * One accent for the whole site. The brief asked for a colour per
+   * department; the brand palette has room for exactly one, so departments
+   * are told apart by their index and their content instead. Restoring four
+   * accents is a change to `accent` in config/departments.ts and nothing else.
+   */
+  --color-brand: #ffcb71;
+  --color-brand-strong: #f0b352;
+  --color-brand-deep: #c98f33;
+
+  /* Kept as names so department code reads clearly; all one value now. */
+  --color-solar: #ffcb71;
+  --color-ev: #ffcb71;
+  --color-robots: #ffcb71;
+  --color-smart: #ffcb71;
+
+  /* ---------------------------------------------------------- typography */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+
+  /* Large editorial scale. */
+  --text-hero: clamp(2.75rem, 7vw, 6.5rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.035em;
+  --text-display: clamp(2rem, 4.4vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: clamp(1.375rem, 2.2vw, 2rem);
+  --text-title--line-height: 1.15;
+  --text-lead: clamp(1.0625rem, 1.4vw, 1.3125rem);
+  --text-lead--line-height: 1.6;
+  --text-label: 0.6875rem;
+  --text-label--letter-spacing: 0.2em;
+
+  /* -------------------------------------------------------------- shape */
+  --radius-panel: 1rem;
+  --radius-pill: 999px;
+
+  /* ------------------------------------------------------------- motion */
+  /* Slow and smooth, per the brief. Nothing snaps. */
+  --ease-kawn: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ------------------------------------------------------------- base */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* Set by the department route so panels and focus rings can tint
+       themselves without every component knowing which department it is in. */
+    --accent: var(--color-brand);
+    --accent-solar: var(--color-solar);
+    --accent-ev: var(--color-ev);
+    --accent-robots: var(--color-robots);
+    --accent-smart: var(--color-smart);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  /* Arabic swaps the family wholesale; everything else is shared. */
+  html[lang='ar'] body,
+  html[dir='rtl'] body {
+    font-family: var(--font-arabic);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3 {
+    font-family: var(--font-arabic);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  canvas {
+    display: block;
+    touch-action: none;
+  }
+}
+
+/* -------------------------------------------------------- components */
+
+@layer components {
+  /* Glassmorphism, used only for small UI panels - never for large surfaces. */
+  .kawn-glass {
+    background: color-mix(in oklab, var(--color-base-700) 72%, transparent);
+    border: 1px solid var(--color-edge);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .kawn-shell {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  .kawn-label {
+    font-size: var(--text-label);
+    font-weight: 600;
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+  }
+
+  /* Arabic has no case, so the uppercase transform and wide tracking that
+     make the Latin label work would only damage it. */
+  html[dir='rtl'] .kawn-label {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ------------------------------------------------------------- motion */
+
+/* Used by the journey headline, which remounts at each camera stop. */
+@keyframes kawn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------ accessibility */
+
+.sr-only-focusable {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 1rem;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-base);
+  transform: translateY(-200%);
+  transition: transform 0.3s var(--ease-kawn);
+}
+
+.sr-only-focusable:focus-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------- Arabic display type */
+
+/*
+ * Deliberately unlayered.
+ *
+ * Arabic needs vertical room a Latin display face does not: the hero scale
+ * sets line-height 0.95, which suits Space Grotesk and clips the ascenders and
+ * diacritics on Arabic letterforms. Letter-spacing has to go to zero too,
+ * because tracking breaks the joins between Arabic letters.
+ *
+ * This cannot live in @layer base - Tailwind's own `text-hero` utility sits in
+ * a later layer and would win. Unlayered CSS outranks every layer, which is
+ * exactly what a correction like this needs.
+ */
+html[dir='rtl'] h1,
+html[dir='rtl'] h2,
+html[dir='rtl'] h3 {
+  line-height: 1.32;
+  letter-spacing: 0;
+}

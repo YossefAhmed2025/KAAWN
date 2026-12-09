@@ -1,0 +1,126 @@
+.base {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-family: var(--font-body);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-radius: var(--r-pill);
+  transition:
+    background-color var(--d-base) var(--e-out),
+    color var(--d-base) var(--e-out),
+    border-color var(--d-base) var(--e-out),
+    transform var(--d-base) var(--e-out);
+  will-change: transform;
+}
+
+.base:active {
+  transform: translateY(1px);
+}
+
+/* ------------------------------------------------------------- sizes */
+
+.md {
+  padding: 1.0625rem var(--s-6);
+}
+
+.sm {
+  padding: 0.6875rem var(--s-5);
+  font-size: var(--t-micro);
+}
+
+/* ---------------------------------------------------------- variants */
+
+/* The primary action. Orange is reserved for exactly this. */
+.primary {
+  background: var(--c-accent);
+  color: var(--c-white);
+}
+
+.primary:hover {
+  background: var(--c-accent-hot);
+}
+
+/* Outlined - the secondary action. */
+.ghost {
+  background: transparent;
+  color: var(--c-ink);
+  border: 1px solid var(--c-line-strong);
+}
+
+.ghost:hover {
+  border-color: var(--c-ink);
+}
+
+.ghostDark {
+  background: transparent;
+  color: var(--c-on-dark);
+  border: 1px solid var(--c-on-dark-line);
+}
+
+.ghostDark:hover {
+  border-color: var(--c-on-dark-muted);
+}
+
+/* ------------------------------------------------- text / arrow link */
+
+.text {
+  padding: 0;
+  border-radius: 0;
+  gap: var(--s-3);
+  color: var(--c-ink);
+  background: none;
+}
+
+.text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--c-line-strong);
+  transform-origin: left;
+  transition:
+    transform var(--d-base) var(--e-out),
+    background-color var(--d-base) var(--e-out);
+}
+
+.text:hover::after {
+  background: var(--c-accent);
+}
+
+.textDark {
+  color: var(--c-on-dark);
+}
+
+.textDark::after {
+  background: var(--c-on-dark-line);
+}
+
+/* --------------------------------------------------------- the arrow */
+
+.icon {
+  flex: none;
+  transition: transform var(--d-base) var(--e-out);
+}
+
+.base:hover .icon {
+  transform: translateX(4px);
+}
+
+.full {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .base:hover .icon,
+  .base:active {
+    transform: none;
+  }
+}
