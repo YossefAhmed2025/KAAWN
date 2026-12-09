@@ -1,18 +1,23 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity,
+  ArrowRight,
   Car,
+  Compass,
   Cpu,
   HousePlug,
   Leaf,
-  Rocket,
   Sparkles,
   type LucideIcon,
 } from 'lucide-react'
 import CardSwap from '../ui/CardSwap'
 import type { CardSwapItem } from '../ui/CardSwap'
+import ClickSpark from '../reactbits/ClickSpark'
+import Magnet from '../reactbits/Magnet'
+import StarBorder from '../reactbits/StarBorder'
 import { categories } from '../../data/categories'
+import { useTheme } from '../../store'
 import { about } from './content'
 import { delay, useReveal } from './useReveal'
 
@@ -35,9 +40,7 @@ const ICONS: Record<string, LucideIcon> = {
   transport: Car,
   homes: HousePlug,
   climate: Leaf,
-  augment: Sparkles,
   robotics: Cpu,
-  space: Rocket,
   health: Activity,
 }
 
@@ -46,6 +49,7 @@ export default function AboutKawn() {
   const art = useReveal<HTMLDivElement>({ threshold: 0.12 })
   const navigate = useNavigate()
   const [active, setActive] = useState(0)
+  const theme = useTheme((s) => s.theme)
 
   const cards: CardSwapItem[] = useMemo(
     () =>
@@ -65,6 +69,9 @@ export default function AboutKawn() {
 
   return (
     <section id="about" className="k-sec-dark relative scroll-mt-24 py-28 sm:py-40">
+      <div className="pointer-events-none absolute inset-x-0 top-0" aria-hidden="true">
+        <div className="kawn-section-divider" />
+      </div>
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div ref={head.ref} className={head.cls}>
           <p className="k-label k-reveal mb-8">{about.eyebrow}</p>
@@ -118,7 +125,7 @@ export default function AboutKawn() {
                 cardRadius={22}
                 hoverSpread={0.14}
                 parallax={0.35}
-                theme="kawn"
+                theme={theme === 'light' ? 'light' : 'kawn'}
                 className="kawn-swap"
                 onChange={setActive}
                 onCardClick={(index) => {
@@ -126,6 +133,43 @@ export default function AboutKawn() {
                   if (category) navigate(`/category/${category.slug}`)
                 }}
               />
+            </div>
+
+            <div className="mt-10 flex justify-center">
+              <ClickSpark sparkColor={theme === 'light' ? '#5e5299' : '#eef0f8'}>
+                <Magnet strength={0.22}>
+                  <StarBorder
+                    as={Link}
+                    to="/categories"
+                    theme={theme}
+                    color={theme === 'light' ? '#5e5299' : '#ffffff'}
+                    trailColor={theme === 'light' ? '#9b8ae6' : '#c5c0e6'}
+                    backgroundColor={
+                      theme === 'light'
+                        ? 'linear-gradient(135deg, #6b58b8 0%, #5e5299 55%, #483d82 100%)'
+                        : 'linear-gradient(135deg, #ffffff 0%, #e4e7f4 48%, #c5c0e6 100%)'
+                    }
+                    textColor={theme === 'light' ? '#ffffff' : '#17152f'}
+                    borderColor={
+                      theme === 'light'
+                        ? 'rgba(94, 82, 153, 0.45)'
+                        : 'rgba(238, 240, 248, 0.65)'
+                    }
+                    radius={999}
+                    thickness={1.25}
+                    duration={4}
+                    glow={0.7}
+                    sparkle
+                    hover="lap"
+                    clickPulse
+                    className="!px-8 !py-4 text-sm font-semibold sm:text-base"
+                  >
+                    <Compass size={18} />
+                    <span>Explore Now</span>
+                    <ArrowRight size={17} />
+                  </StarBorder>
+                </Magnet>
+              </ClickSpark>
             </div>
           </div>
 

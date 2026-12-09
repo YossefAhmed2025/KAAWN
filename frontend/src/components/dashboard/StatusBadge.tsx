@@ -2,7 +2,12 @@ import { STATUS_STEPS, getOrderStepIndex } from '../../utils/format'
 import { useNow } from '../../hooks/useNow'
 import type { Order } from '../../types'
 
-const tones = ['bg-sky-500/15 text-sky-200', 'bg-violet/25 text-violet-100', 'bg-amber-400/15 text-amber-200', 'bg-emerald-400/15 text-emerald-200']
+const tones = [
+  'border border-line bg-brand/15 text-neon',
+  'border border-neon/25 bg-violet/25 text-neon',
+  'border border-electric/30 bg-electric/15 text-white',
+  'border border-neon/40 bg-neon/20 text-neon',
+]
 
 export default function StatusBadge({ order }: { order: Order }) {
   const idx = getOrderStepIndex(order, useNow(5000))

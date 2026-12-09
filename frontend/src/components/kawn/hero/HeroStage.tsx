@@ -5,6 +5,7 @@ import { AdaptiveDpr, Shadow, useGLTF } from '@react-three/drei'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { GlbModel } from '../../art/house/GlbModel'
 import { robotWalk, stageCar, stageModels, stageRobot } from './stageConfig'
+import { useTheme } from '../../../store'
 
 /**
  * The hero's 3D stage: the car, and the robot walking beside it.
@@ -159,54 +160,46 @@ function ShadowBlob({
 function WalkingRobot() {
   const group = useRef<THREE.Group>(null)
   const shadow = useRef<ShadowMesh>(null)
-  const facing = useRef(Math.PI / 2)
+  const angleRef = useRef(0)
+  const strideRef = useRef(0)
 
-  useFrame((state, delta) => {
+  useFrame((_, rawDelta) => {
     const node = group.current
     if (!node) return
 
-    const t = state.clock.elapsedTime
-    const phase = (t / robotWalk.period) * Math.PI * 2
+    const dt = Math.min(rawDelta, 0.05)
+    const TAU = Math.PI * 2
+    angleRef.current = (angleRef.current + (dt * TAU) / robotWalk.period) % TAU
+    strideRef.current += dt * Math.PI * robotWalk.cadence
 
-    node.position.x = Math.sin(phase) * robotWalk.span
+    const angle = angleRef.current
+    const r = robotWalk.radius
+    const x = Math.cos(angle) * r
+    const z = Math.sin(angle) * r
+    const lift = Math.abs(Math.sin(strideRef.current)) * (robotWalk.bob * 0.45)
 
-    // How fast it is travelling: 0 at the turns, 1 mid-stride. The bob and the
-    // lean both scale by this, which is what stops it bouncing on the spot.
-    const speed = Math.abs(Math.cos(phase))
-    node.position.y =
-      Math.abs(Math.sin(t * Math.PI * robotWalk.cadence)) * robotWalk.bob * speed
+    // Grounded on the platform surface (y = -0.015) with subtle natural stride
+    node.position.set(x, -0.014 + lift, z)
 
-    /*
-     * Facing. The model looks along +Z at a rotation of zero, so +X is a
-     * quarter turn and -X is a quarter turn the other way. Damped towards the
-     * target rather than set, and frame-rate independent, so the turn looks
-     * like a turn on any refresh rate.
-     */
-    const target = Math.cos(phase) >= 0 ? Math.PI / 2 : -Math.PI / 2
-    facing.current = THREE.MathUtils.lerp(facing.current, target, 1 - Math.pow(0.02, delta))
-    node.rotation.y = facing.current
-    // A touch of lean into the direction of travel.
-    node.rotation.z = -Math.cos(phase) * 0.03
+    // Face tangent to the circular perimeter (+Z is forward for robot.glb)
+    const vx = -Math.sin(angle)
+    const vz = Math.cos(angle)
+    node.rotation.y = Math.atan2(vx, vz)
+    node.rotation.z = -0.02
 
-    /*
-     * The shadow tracks the walk in X only. It must not inherit the bob - a
-     * shadow that lifts off the floor with the body is the one mistake that
-     * makes a fake shadow obvious - and it tightens as the robot comes down,
-     * which is the cue that sells contact.
-     */
     const blob = shadow.current
     if (blob) {
-      blob.position.x = node.position.x
-      const lift = node.position.y / robotWalk.bob
-      const tight = 1 - lift * 0.18
-      blob.scale.set(tight * 2.4, tight * 1.5, 1)
-      blob.material.opacity = 0.95 - lift * 0.25
+      blob.position.x = x
+      blob.position.z = z
+      const tight = 1 - (lift / Math.max(robotWalk.bob * 0.45, 0.001)) * 0.14
+      blob.scale.set(tight * 2.1, tight * 1.35, 1)
+      blob.material.opacity = 0.92 - (lift / Math.max(robotWalk.bob * 0.45, 0.001)) * 0.2
     }
   })
 
   return (
-    <group position={stageRobot.position}>
-      <ShadowBlob innerRef={shadow} position={[0, 0.012, 0]} size={[2.4, 1.5]} />
+    <group>
+      <ShadowBlob innerRef={shadow} position={[robotWalk.radius, -0.01, 0]} size={[2.1, 1.35]} />
       <group ref={group}>
         <GlbModel model={stageRobot} />
       </group>
@@ -218,52 +211,17 @@ function WalkingRobot() {
 
 /** Where the orbit starts and how far it travels across the hero's scroll. */
 const ORBIT = {
-  /*
-   * Aimed *above* the exhibits, not at them.
-   *
-   * The headline owns the middle of the frame. Pointing the camera at the car
-   * put the car behind the word "now"; lifting the look-point a metre and a
-   * half over it drops the whole group into the lower third, where there is
-   * nothing but the sub-head and clear space. Nothing else about the shot
-   * needed to change.
-   */
-  target: new THREE.Vector3(0, 1.5, 0.4),
-  /**
-   * Added to the target to get the point the camera actually *looks* at,
-   * while it still orbits the target itself.
-   *
-   * Aiming left of the exhibits and above them pushes the pair into the lower
-   * right of the frame, which is the only quarter the headline, the sub-head
-   * and the buttons all leave alone. Panning like this rather than moving the
-   * objects keeps the orbit centred on them, so they do not swing in and out
-   * of shot as the camera comes round.
-   *
-   * It is faded out across the scroll - see `recentre`. Held at full strength
-   * the whole way down, the same angular pan threw the pair off the bottom
-   * corner as the camera closed in, and the hero ended on an empty frame.
-   */
-  lookOffset: new THREE.Vector3(-3.8, 1.12, 0),
-  /**
-   * How much of the pan survives at the bottom of the hero.
-   *
-   * The copy has faded out by about a third of the way down, so from there on
-   * there is nothing to make room for: the pan unwinds and the exhibits drift
-   * back to the middle of the frame as the camera comes round to them.
-   */
-  recentre: 0.12,
-  radius: 12.6,
-  startAngle: 0.62,
+  target: new THREE.Vector3(0, 0.55, 0),
+  lookOffset: new THREE.Vector3(-5.3, -0.1, 0),
+  recentre: 0.22,
+  radius: 13.8,
+  startAngle: 0.55,
   /** Radians swept from the top of the hero to the bottom. */
-  sweep: 1.25,
-  startHeight: 4.1,
-  /*
-   * Not much lower than it starts. The robot stands 2.1 m and walks nearer the
-   * camera than the car does, so a camera that drops to eye level pushes its
-   * feet off the bottom of the frame as the shot closes in.
-   */
-  endHeight: 3.2,
+  sweep: 1.15,
+  startHeight: 3.8,
+  endHeight: 3.1,
   /** How far the camera closes in across the scroll. */
-  dolly: 2.6,
+  dolly: 2.5,
 }
 
 const tmpTarget = new THREE.Vector3()
@@ -319,34 +277,60 @@ function ScrollCamera({ progressRef }: { progressRef: { current: number } }) {
 
 /* ───────────────────────────── stage ─────────────────────────── */
 
+function ExhibitionPlatform({ isLight }: { isLight: boolean }) {
+  const discColor = isLight ? '#c8cad6' : '#1b1a34'
+  const outerRing = isLight ? '#5e5299' : '#eef0f8'
+  const innerRing = isLight ? '#7c6bc4' : '#9b8ae6'
+
+  return (
+    <group position={[0, -0.015, 0]}>
+      {/* Main turntable disc */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[4.25, 96]} />
+        <meshStandardMaterial
+          color={discColor}
+          metalness={isLight ? 0.35 : 0.72}
+          roughness={isLight ? 0.55 : 0.38}
+          transparent
+          opacity={isLight ? 0.72 : 0.88}
+        />
+      </mesh>
+      {/* Subtle outer rim glow ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+        <ringGeometry args={[4.17, 4.25, 96]} />
+        <meshBasicMaterial color={outerRing} transparent opacity={0.92} toneMapped={false} />
+      </mesh>
+      {/* Soft inner path ring where the robot walks along the edge */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]}>
+        <ringGeometry args={[3.82, 3.88, 96]} />
+        <meshBasicMaterial color={innerRing} transparent opacity={0.4} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
 export default function HeroStage({
   progressRef,
 }: {
   progressRef: { current: number }
 }) {
+  const theme = useTheme((s) => s.theme)
+  const isLight = theme === 'light'
+
   return (
     <Canvas
-      dpr={[1, 1.7]}
+      dpr={[1, 1.5]}
       shadows
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       camera={{ fov: 40, near: 0.1, far: 120, position: [10.2, 4.1, 7.7] }}
       style={{ pointerEvents: 'none', background: 'transparent' }}
     >
-      {/*
-        Exhibition lighting, not daylight: a cool key three-quarters front, a
-        low fill so the shadow side does not go solid, and a lime rim from
-        behind. The lime is the only saturated light in the scene, which is
-        what ties two bare objects to the page they are standing on.
-      */}
-      {/* Lit harder than the old night scene: there are no glowing windows
-          and no lit garden left to carry it, so the key and the fill are now
-          doing all of the work on two fairly dark-bodied models. */}
-      <hemisphereLight intensity={0.7} color="#9fc4ae" groundColor="#0b2117" />
-      <ambientLight intensity={0.45} color="#cfe6d8" />
+      <hemisphereLight intensity={0.78} color="#e4e7f4" groundColor="#17152f" />
+      <ambientLight intensity={0.48} color="#e4e7f4" />
       <directionalLight
         position={[-7, 8, 7]}
         intensity={3.4}
-        color="#eef8f1"
+        color="#f8f9fc"
         castShadow
         shadow-mapSize={2048}
         shadow-bias={-0.0006}
@@ -358,11 +342,12 @@ export default function HeroStage({
         shadow-camera-far={34}
       />
       {/* The rim, and a soft kicker opposite the key. */}
-      <directionalLight position={[6, 3.5, -8]} intensity={2.6} color="#d6f84c" />
-      <directionalLight position={[8, 2, 6]} intensity={0.9} color="#bcd8e8" />
+      <directionalLight position={[6, 3.5, -8]} intensity={2.6} color="#d2bfff" />
+      <directionalLight position={[8, 2, 6]} intensity={0.95} color="#e4e7f4" />
 
       <Suspense fallback={null}>
         <StudioEnvironment />
+        <ExhibitionPlatform isLight={isLight} />
 
         {/*
           The shadows are the only thing anchoring any of this: there is no
@@ -372,7 +357,7 @@ export default function HeroStage({
         {/* Sized off the measured models: the car is 4.60 x 1.24 x 2.27 m at
             its configured fitSize, so its shadow is a little wider than its
             own footprint, which is what a soft overhead key would cast. */}
-        <ShadowBlob position={[0, 0.01, 0]} size={[6.6, 3.6]} opacity={0.95} />
+        <ShadowBlob position={[0, 0.01, 0]} size={[5.8, 3.2]} opacity={0.95} />
 
         <group position={stageCar.position} rotation={stageCar.rotation}>
           <GlbModel model={stageCar} />

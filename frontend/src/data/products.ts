@@ -8,7 +8,7 @@ export const products: Product[] = [
     id: 'p-skydrive-x1', slug: 'skydrive-x1', name: 'SkyDrive X1', tagline: 'Fly. Anywhere.',
     description: 'The next generation of aerial mobility, combining AI, efficiency and zero emissions. SkyDrive X1 lifts off vertically, transitions to wing-borne cruise and lands itself on any marked pad.',
     categoryId: 'transport', price: 49999, originalPrice: 69999, rating: 4.8, reviews: 2500, popularity: 98, releasedAt: '2026-09-12',
-    kind: 'aircar', accent: '#00c8ff', has3D: true, badge: 'Best Seller',
+    kind: 'aircar', accent: '#c4b5f5', has3D: true, badge: 'Best Seller',
     specs: [
       { label: 'Max Speed', value: '400 km/h', icon: 'speed' },
       { label: 'Flight Time', value: '2h', icon: 'time' },
@@ -25,7 +25,7 @@ export const products: Product[] = [
     id: 'p-maglev-transit', slug: 'maglev-transit', name: 'MagLev Transit', tagline: 'Ultra-Fast. Zero Emission.',
     description: 'A personal-scale maglev pod for private rail corridors. Frictionless levitation delivers smooth, silent, ultra-fast travel for up to six passengers.',
     categoryId: 'transport', price: 79999, originalPrice: 99999, rating: 4.7, reviews: 1320, popularity: 90, releasedAt: '2026-06-03',
-    kind: 'maglev', accent: '#4aa0ff', has3D: true,
+    kind: 'maglev', accent: '#aaa0d5', has3D: true,
     specs: [
       { label: 'Max Speed', value: '620 km/h', icon: 'speed' },
       { label: 'Capacity', value: '6 passengers', icon: 'size' },
@@ -89,7 +89,7 @@ export const products: Product[] = [
     id: 'p-terra-pod', slug: 'terra-pod', name: 'Terra Pod', tagline: 'Off-grid, on-demand.',
     description: 'A self-sufficient micro-dwelling with water recycling and solar storage. Place it anywhere and be home within a day.',
     categoryId: 'homes', price: 64999, rating: 4.4, reviews: 760, popularity: 61, releasedAt: '2026-08-02',
-    kind: 'house', accent: '#3ddc97', has3D: true,
+    kind: 'house', accent: '#aaa0d5', has3D: true,
     specs: [
       { label: 'Living Area', value: '38 m²', icon: 'size' },
       { label: 'Off-Grid Autonomy', value: '14 days', icon: 'time' },
@@ -107,7 +107,7 @@ export const products: Product[] = [
     id: 'p-windspire-v2', slug: 'windspire-v2', name: 'WindSpire V2', tagline: 'Power from every breeze.',
     description: 'A quiet, bird-safe urban wind turbine that starts generating at just 1.5 m/s and pairs with any rooftop or microgrid.',
     categoryId: 'climate', price: 12499, originalPrice: 14999, rating: 4.6, reviews: 640, popularity: 69, releasedAt: '2026-05-14',
-    kind: 'turbine', accent: '#3ddc97', has3D: true,
+    kind: 'turbine', accent: '#aaa0d5', has3D: true,
     specs: [
       { label: 'Output', value: '6 kW peak', icon: 'power' },
       { label: 'Cut-in Speed', value: '1.5 m/s', icon: 'speed' },
@@ -141,7 +141,7 @@ export const products: Product[] = [
     id: 'p-aerogen-tower', slug: 'aerogen-tower', name: 'AeroGen Tower', tagline: 'Harvest the sky.',
     description: 'A vertical-axis wind and solar hybrid tower sized for campuses and business parks.',
     categoryId: 'climate', price: 58999, originalPrice: 64999, rating: 4.3, reviews: 210, popularity: 47, releasedAt: '2026-03-30',
-    kind: 'turbine', accent: '#7aa7ff', has3D: false,
+    kind: 'turbine', accent: '#b8a8f0', has3D: false,
     specs: [
       { label: 'Output', value: '28 kW peak', icon: 'power' },
       { label: 'Height', value: '12 m', icon: 'size' },
@@ -149,64 +149,12 @@ export const products: Product[] = [
       eco,
     ],
   },
-  // ───────── Human Augmentation
-  {
-    id: 'p-neurolink-halo', slug: 'neurolink-halo', name: 'NeuroLink Halo', tagline: 'Think it. Do it.',
-    description: 'A non-invasive neural headband that turns focus and intent into commands for your devices, with sub-20 ms latency.',
-    categoryId: 'augment', price: 3499, originalPrice: 3999, rating: 4.4, reviews: 3100, popularity: 82, releasedAt: '2026-07-19',
-    kind: 'halo', accent: '#9b7bff', has3D: true,
-    specs: [
-      { label: 'Latency', value: '< 20 ms', icon: 'speed' },
-      { label: 'Battery', value: '36 h', icon: 'time' },
-      { label: 'Sensors', value: '64 channel EEG', icon: 'ai' },
-      { label: 'Privacy', value: 'On-device only', icon: 'shield' },
-    ],
-    hotspots: [
-      { title: 'EEG Sensor Ring', body: '64 dry electrodes read neural signals without gel or implants.' },
-      { title: 'Intent Engine', body: 'A personal model learns your patterns and runs entirely on the headband.' },
-      { title: 'Visor Display', body: 'A discreet visor overlays status and suggestions at eye level.' },
-    ],
-  },
-  {
-    id: 'p-exo-titan', slug: 'exo-titan', name: 'Exo Titan Suit', tagline: 'Strength, amplified.',
-    description: 'A lightweight powered exoskeleton that reduces lifting effort by up to 80% and restores mobility for rehabilitation.',
-    categoryId: 'augment', price: 18999, originalPrice: 21999, rating: 4.7, reviews: 520, popularity: 71, releasedAt: '2026-01-25',
-    kind: 'exo', accent: '#4aa0ff', has3D: true,
-    specs: [
-      { label: 'Lift Assist', value: '80 kg', icon: 'power' },
-      { label: 'Battery', value: '8 h', icon: 'time' },
-      { label: 'Weight', value: '9.5 kg', icon: 'size' },
-      { label: 'Fit', value: 'Adaptive', icon: 'ai' },
-    ],
-    hotspots: [
-      { title: 'Core Actuator', body: 'A compact torque motor adds strength to your natural movement.' },
-      { title: 'Joint Sensors', body: 'Joint encoders predict your next move and respond within 5 ms.' },
-      { title: 'Load Spine', body: 'A carbon spine transfers weight to the hips, relieving strain on your back.' },
-    ],
-  },
-  {
-    id: 'p-vision-lens', slug: 'vision-lens-pro', name: 'Vision Lens Pro', tagline: 'See beyond sight.',
-    description: 'Smart contact displays that overlay navigation, translation and night vision directly onto your world.',
-    categoryId: 'augment', price: 1299, rating: 4.2, reviews: 1800, popularity: 66, releasedAt: '2026-08-21',
-    kind: 'orb', accent: '#9b7bff', has3D: true,
-    specs: [
-      { label: 'Resolution', value: '8K micro-LED', icon: 'size' },
-      { label: 'Battery', value: '16 h', icon: 'time' },
-      { label: 'Night Vision', value: 'Yes', icon: 'ai' },
-      { label: 'Charging', value: 'Wireless case', icon: 'power' },
-    ],
-    hotspots: [
-      { title: 'Micro-LED Layer', body: 'A transparent display layer thinner than a human hair.' },
-      { title: 'Sensor Ring', body: 'Eye tracking aligns overlays to exactly where you are looking.' },
-      { title: 'Wireless Core', body: 'Charges in its case and stays connected with ultra-low-power radios.' },
-    ],
-  },
   // ───────── Robotics
   {
     id: 'p-atlas-mate', slug: 'atlas-mate-h1', name: 'Atlas Mate H1', tagline: 'A helping hand, everywhere.',
     description: 'A general-purpose humanoid assistant built for homes, hospitality and logistics, with natural speech and safe human-aware motion.',
     categoryId: 'robotics', price: 34999, originalPrice: 39999, rating: 4.7, reviews: 1650, popularity: 93, releasedAt: '2026-09-30',
-    kind: 'robot', accent: '#4aa0ff', has3D: true, badge: 'Trending',
+    kind: 'robot', accent: '#d2bfff', has3D: true, badge: 'Trending',
     specs: [
       { label: 'Height', value: '1.7 m', icon: 'size' },
       { label: 'Payload', value: '20 kg', icon: 'power' },
@@ -223,7 +171,7 @@ export const products: Product[] = [
     id: 'p-armx', slug: 'armx-precision', name: 'ArmX Precision', tagline: 'Micron-level mastery.',
     description: 'A six-axis collaborative robot arm with force-feedback control, built for labs, assembly and creative studios.',
     categoryId: 'robotics', price: 15999, rating: 4.6, reviews: 730, popularity: 74, releasedAt: '2026-05-27',
-    kind: 'arm', accent: '#00c8ff', has3D: true,
+    kind: 'arm', accent: '#c4b5f5', has3D: true,
     specs: [
       { label: 'Repeatability', value: '± 0.02 mm', icon: 'ai' },
       { label: 'Reach', value: '900 mm', icon: 'range' },
@@ -240,7 +188,7 @@ export const products: Product[] = [
     id: 'p-scout-drone', slug: 'scout-companion', name: 'Scout Companion', tagline: 'Always one step ahead.',
     description: 'A compact autonomous companion robot that follows, carries and keeps watch over what matters.',
     categoryId: 'robotics', price: 2499, originalPrice: 2999, rating: 4.3, reviews: 2300, popularity: 79, releasedAt: '2026-11-02',
-    kind: 'robot', accent: '#37e6c4', has3D: true, badge: 'New',
+    kind: 'robot', accent: '#aaa0d5', has3D: true, badge: 'New',
     specs: [
       { label: 'Follow Mode', value: 'Auto', icon: 'ai' },
       { label: 'Carry Load', value: '12 kg', icon: 'power' },
@@ -253,64 +201,12 @@ export const products: Product[] = [
       { title: 'Drive Base', body: 'Self-balancing wheels climb stairs and curbs smoothly.' },
     ],
   },
-  // ───────── Space & Exploration
-  {
-    id: 'p-orbis-sat', slug: 'orbis-sat-9', name: 'Orbis Sat-9', tagline: 'Your own eye in orbit.',
-    description: 'A modular small satellite platform with rapid launch integration and onboard AI for Earth observation.',
-    categoryId: 'space', price: 420000, originalPrice: 480000, rating: 4.8, reviews: 64, popularity: 55, releasedAt: '2026-07-07',
-    kind: 'satellite', accent: '#7aa7ff', has3D: true,
-    specs: [
-      { label: 'Resolution', value: '0.3 m', icon: 'size' },
-      { label: 'Orbit', value: '550 km SSO', icon: 'range' },
-      { label: 'Design Life', value: '7 years', icon: 'time' },
-      { label: 'Onboard AI', value: 'Edge inference', icon: 'ai' },
-    ],
-    hotspots: [
-      { title: 'Solar Wings', body: 'Deployable panels generate 480 W and track the sun autonomously.' },
-      { title: 'Imaging Payload', body: 'A high-resolution multispectral imager captures 0.3 m detail.' },
-      { title: 'Comms Dish', body: 'A high-bandwidth downlink streams data to ground stations in minutes.' },
-    ],
-  },
-  {
-    id: 'p-helios-lander', slug: 'helios-lander', name: 'Helios Lander', tagline: 'Touch down anywhere.',
-    description: 'A reusable precision lander for lunar and Mars-class missions, with autonomous hazard avoidance.',
-    categoryId: 'space', price: 1250000, rating: 4.9, reviews: 22, popularity: 42, releasedAt: '2026-10-16',
-    kind: 'capsule', accent: '#ffb347', has3D: true, badge: 'Limited',
-    specs: [
-      { label: 'Payload', value: '1,200 kg', icon: 'power' },
-      { label: 'Landing Accuracy', value: '± 50 m', icon: 'ai' },
-      { label: 'Reusability', value: '25 landings', icon: 'time' },
-      { label: 'Crew', value: 'Up to 4', icon: 'size' },
-    ],
-    hotspots: [
-      { title: 'Heat Shield', body: 'Ablative shield protects the lander through entry.' },
-      { title: 'Crew Module', body: 'A pressurised cabin supports crews of up to four.' },
-      { title: 'Landing Thrusters', body: 'Throttleable engines place the lander on target with hazard avoidance.' },
-    ],
-  },
-  {
-    id: 'p-nova-ring', slug: 'nova-habitat-ring', name: 'Nova Habitat Ring', tagline: 'A home among the stars.',
-    description: 'An inflatable orbital habitat module designed for research stations and private expeditions.',
-    categoryId: 'space', price: 2900000, originalPrice: 3200000, rating: 4.7, reviews: 18, popularity: 35, releasedAt: '2026-02-09',
-    kind: 'orb', accent: '#683bff', has3D: true,
-    specs: [
-      { label: 'Volume', value: '330 m³', icon: 'size' },
-      { label: 'Crew', value: '8 people', icon: 'ai' },
-      { label: 'Life Support', value: 'Closed-loop', icon: 'eco' },
-      { label: 'Design Life', value: '15 years', icon: 'time' },
-    ],
-    hotspots: [
-      { title: 'Inflatable Shell', body: 'Multi-layer shell expands to many times its launch volume.' },
-      { title: 'Ring Corridor', body: 'A rotating ring provides simulated gravity for long-term health.' },
-      { title: 'Core Hub', body: 'Docking, power and life-support systems converge at the central hub.' },
-    ],
-  },
   // ───────── Health Technology
   {
     id: 'p-bioscan', slug: 'bioscan-capsule', name: 'BioScan Capsule', tagline: 'Know yourself, deeply.',
     description: 'A swallowable diagnostic capsule that maps your gut health in real time and sends results to your clinician.',
     categoryId: 'health', price: 749, originalPrice: 899, rating: 4.5, reviews: 4100, popularity: 85, releasedAt: '2026-06-24',
-    kind: 'capsule', accent: '#37e6c4', has3D: true,
+    kind: 'capsule', accent: '#b8a8f0', has3D: true,
     specs: [
       { label: 'Sensors', value: '12 biomarkers', icon: 'ai' },
       { label: 'Transit Time', value: '24 h', icon: 'time' },
@@ -327,7 +223,7 @@ export const products: Product[] = [
     id: 'p-vitapulse', slug: 'vitapulse-band', name: 'VitaPulse Band', tagline: 'Your health, always on.',
     description: 'A medical-grade wearable that tracks heart rhythm, blood oxygen and glucose trends without needles.',
     categoryId: 'health', price: 399, originalPrice: 449, rating: 4.6, reviews: 8900, popularity: 95, releasedAt: '2026-03-12',
-    kind: 'halo', accent: '#37e6c4', has3D: true, badge: 'Best Seller',
+    kind: 'halo', accent: '#d2bfff', has3D: true, badge: 'Best Seller',
     specs: [
       { label: 'Battery', value: '10 days', icon: 'time' },
       { label: 'Sensors', value: 'ECG · SpO₂ · Glucose', icon: 'ai' },
@@ -344,7 +240,7 @@ export const products: Product[] = [
     id: 'p-medimist', slug: 'medimist-nano', name: 'MediMist Nano', tagline: 'Healing in a breath.',
     description: 'A handheld nano-mist delivery device that administers prescribed treatments with exact dose control.',
     categoryId: 'health', price: 1599, rating: 4.4, reviews: 1100, popularity: 52, releasedAt: '2026-09-04',
-    kind: 'capsule', accent: '#4aa0ff', has3D: false,
+    kind: 'capsule', accent: '#9b8ae6', has3D: false,
     specs: [
       { label: 'Dose Accuracy', value: '± 1%', icon: 'ai' },
       { label: 'Cartridges', value: 'Smart-lock', icon: 'shield' },

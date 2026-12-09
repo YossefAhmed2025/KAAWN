@@ -26,7 +26,7 @@ const hasWebGL = () => {
 function Platform({ accent }: { accent: string }) {
   return (
     <group position={[0, -1.9, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[3.6, 96]} /><meshStandardMaterial color="#06122c" metalness={0.9} roughness={0.35} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[3.6, 96]} /><meshStandardMaterial color="#17152f" metalness={0.85} roughness={0.35} /></mesh>
       {[1.4, 2.3, 3.2].map((r, i) => (
         <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005 * (i + 1), 0]}>
           <ringGeometry args={[r - 0.03, r, 96]} /><meshBasicMaterial color={accent} transparent opacity={0.95 - i * 0.22} toneMapped={false} />
@@ -129,7 +129,7 @@ function Scene({ product, controlsRef, goal, autoRotate, showHotspots, hotspotEl
     <>
       <ambientLight intensity={0.4} />
       <directionalLight position={[5, 8, 5]} intensity={1.8} />
-      <directionalLight position={[-6, 3, -4]} intensity={0.8} color="#7aa7ff" />
+      <directionalLight position={[-6, 3, -4]} intensity={0.8} color="#aaa0d5" />
       <pointLight position={[0, -1.5, 0]} intensity={26} distance={9} color={product.accent} />
       <Environment resolution={256} frames={1}>
         <Lightformer form="rect" intensity={2.4} position={[0, 5, -6]} scale={[12, 5, 1]} />
@@ -233,7 +233,7 @@ export default function ThreeDViewer({ product, view, onViewChange }: Props) {
 
   return (
     <div ref={wrapRef} onPointerEnter={() => setHovering(true)} onPointerLeave={() => setHovering(false)}
-      className={`glass glow-border relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_60%,rgba(22,119,255,.22),transparent_65%)] ${isFull ? (pseudoFull ? 'fixed inset-0 z-[60] h-screen rounded-none' : 'h-screen rounded-none') : 'h-[62vh] min-h-[440px] rounded-3xl'}`}>
+      className={`keep-white glass glow-border relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_60%,rgba(170,160,213,0.22),transparent_65%)] ${isFull ? (pseudoFull ? 'fixed inset-0 z-[60] h-screen rounded-none' : 'h-screen rounded-none') : 'h-[62vh] min-h-[440px] rounded-3xl'}`}>
       {product.sketchfabUrl && (
         <div className="absolute left-4 top-4 z-20 flex items-center gap-1 rounded-full border border-line bg-bg/80 p-1 backdrop-blur">
           <button

@@ -49,24 +49,24 @@ const THEMES = {
    * already provides for this.
    */
   kawn: {
-    '--swap-tile': 'linear-gradient(180deg, #16352a 0%, #08180f 100%)',
-    '--swap-tile-edge': 'rgba(255, 255, 255, 0.1)',
-    '--swap-tile-highlight': 'rgba(214, 248, 76, 0.22)',
-    '--swap-shadow': '0 34px 70px -26px rgba(0, 0, 0, 0.85), 0 12px 28px -14px rgba(0, 0, 0, 0.6)',
-    '--swap-media-edge': 'rgba(255, 255, 255, 0.09)',
-    '--swap-ink': '#ffffff',
-    '--swap-badge': 'rgba(214, 248, 76, 0.14)',
-    '--swap-shade': '#04100a'
+    '--swap-tile': 'linear-gradient(180deg, #252344 0%, #17152F 100%)',
+    '--swap-tile-edge': 'rgba(170, 160, 213, 0.22)',
+    '--swap-tile-highlight': 'rgba(210, 191, 255, 0.24)',
+    '--swap-shadow': '0 34px 70px -26px rgba(10, 8, 28, 0.85), 0 12px 28px -14px rgba(10, 8, 28, 0.6)',
+    '--swap-media-edge': 'rgba(170, 160, 213, 0.14)',
+    '--swap-ink': '#F5F3F8',
+    '--swap-badge': 'rgba(210, 191, 255, 0.14)',
+    '--swap-shade': '#110F24'
   },
   light: {
-    '--swap-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
-    '--swap-tile-edge': 'rgba(24, 24, 27, 0.08)',
+    '--swap-tile': 'linear-gradient(180deg, #FFFFFF 0%, #F2EEFA 100%)',
+    '--swap-tile-edge': 'rgba(72, 68, 111, 0.14)',
     '--swap-tile-highlight': 'rgba(255, 255, 255, 1)',
-    '--swap-shadow': '0 30px 60px -28px rgba(24, 24, 27, 0.35), 0 10px 24px -14px rgba(24, 24, 27, 0.2)',
-    '--swap-media-edge': 'rgba(24, 24, 27, 0.06)',
-    '--swap-ink': '#27272a',
-    '--swap-badge': 'rgba(24, 24, 27, 0.05)',
-    '--swap-shade': '#ffffff'
+    '--swap-shadow': '0 30px 60px -28px rgba(23, 21, 47, 0.22), 0 10px 24px -14px rgba(23, 21, 47, 0.12)',
+    '--swap-media-edge': 'rgba(72, 68, 111, 0.1)',
+    '--swap-ink': '#17152F',
+    '--swap-badge': 'rgba(107, 88, 184, 0.1)',
+    '--swap-shade': '#EBE7F5'
   }
 };
 

@@ -32,8 +32,8 @@ export const about = {
   headline: ['Beyond what exists.', 'Into what comes next.'],
   body: 'KAWN is a futuristic digital exhibition where innovation meets imagination. We bring together extraordinary products, intelligent robots, and groundbreaking ideas in one immersive experience, allowing you to explore, interact with, and discover the future.',
   stats: [
-    { value: '7', label: 'Collections' },
-    { value: '24', label: 'Exhibits' },
+    { value: '5', label: 'Collections' },
+    { value: '15', label: 'Exhibits' },
     { value: '3D', label: 'Every piece' },
   ],
   notes: [
@@ -102,7 +102,7 @@ export const chapters: Chapter[] = [
     eyebrow: 'Smart Living',
     title: 'Rooms that respond before you ask.',
     body: 'A home that understands context — who is in, what the hour is, what the weather is doing — and adjusts light, climate and power without a single command.',
-    products: ['aura-habitat', 'lumen-core', 'terra-pod', 'vision-lens-pro'],
+    products: ['aura-habitat', 'lumen-core', 'terra-pod'],
     cta: { label: 'Explore Smart Living', href: '/category/smart-homes' },
     secondary: { label: 'View Collection', href: '/categories' },
   },
@@ -112,7 +112,7 @@ export const chapters: Chapter[] = [
     eyebrow: 'Featured Innovations',
     title: 'The pieces that define the exhibition.',
     body: 'A closing room for the work that sits furthest ahead — the exhibits visitors come back for.',
-    products: ['neurolink-halo', 'exo-titan', 'nova-habitat-ring'],
+    products: ['skydrive-x1', 'atlas-mate-h1', 'bioscan-capsule'],
     cta: { label: 'Enter the Exhibition', href: '/exhibition' },
     secondary: { label: 'Browse Everything', href: '/products' },
   },

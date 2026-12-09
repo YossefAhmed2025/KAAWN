@@ -14,7 +14,7 @@ interface Props {
 }
 
 /** Stylised procedural SVG illustration of a product silhouette on a glowing exhibition platform. */
-export default function ProductArt({ kind, accent = '#00c8ff', variant = 'hero', scene = false, className = '', title }: Props) {
+export default function ProductArt({ kind, accent = '#aaa0d5', variant = 'hero', scene = false, className = '', title }: Props) {
   const uid = useId().replace(/:/g, '')
   const id = (n: string) => `${n}-${uid}`
   const bodyFill = `url(#${id('body')})`
@@ -32,8 +32,8 @@ export default function ProductArt({ kind, accent = '#00c8ff', variant = 'hero',
       <defs>
         <radialGradient id={id('bg')} cx="50%" cy="55%" r="75%">
           <stop offset="0" stopColor={accent} stopOpacity={0.34} />
-          <stop offset="0.55" stopColor="#0a1a40" stopOpacity={0.9} />
-          <stop offset="1" stopColor="#030817" />
+          <stop offset="0.55" stopColor="#252344" stopOpacity={0.92} />
+          <stop offset="1" stopColor="#17152f" />
         </radialGradient>
         <linearGradient id={id('body')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#e9f1ff" />

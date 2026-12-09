@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Box, ShoppingCart, Star } from 'lucide-react'
 import ProductArt from '../art/ProductArt'
 import FavoriteButton from '../common/FavoriteButton'
+import CircleButton from '../common/CircleButton'
+import { ButtonLink } from '../common/Button'
+import SpotlightCard from '../reactbits/SpotlightCard'
 import { useCart, useToasts } from '../../store'
 import { discountPercent, formatPrice } from '../../utils/format'
 import type { Product } from '../../types'
@@ -18,7 +21,7 @@ export default function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="glass lift group relative flex flex-col overflow-hidden rounded-3xl">
+    <SpotlightCard className="glass lift group relative flex flex-col rounded-3xl">
       {/* Top accent hairline */}
       <div
         aria-hidden="true"
@@ -46,14 +49,14 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.has3D && (
               <Link
                 to={`/exhibition/${product.slug}`}
-                className="keep-white pointer-events-auto inline-flex items-center gap-1 rounded-full border border-electric/60 bg-slate-950/75 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur transition hover:border-neon hover:bg-brand/60"
+                className="keep-white pointer-events-auto inline-flex items-center gap-1 rounded-full border border-neon/45 bg-[#17152F]/80 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur transition hover:border-neon hover:bg-brand/40"
               >
-                <Box size={12} className="text-electric" />
+                <Box size={12} className="text-neon" />
                 3D VIEW
               </Link>
             )}
             {product.badge && (
-              <span className="keep-white rounded-full bg-violet/90 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur">
+              <span className="keep-white rounded-full border border-neon/30 bg-[#252344]/90 px-2.5 py-0.5 text-[11px] font-semibold text-neon shadow-sm backdrop-blur">
                 {product.badge}
               </span>
             )}
@@ -62,7 +65,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         {/* Rating pill */}
-        <div className="keep-white pointer-events-none absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur">
+        <div className="keep-white pointer-events-none absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#17152F]/80 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur">
           <Star size={12} className="fill-amber-400 text-amber-400" />
           <span>{product.rating.toFixed(1)}</span>
           <span className="text-white/60">({product.reviews.toLocaleString()})</span>
@@ -97,31 +100,29 @@ export default function ProductCard({ product }: { product: Product }) {
           <span className="font-display text-xl font-bold">{formatPrice(product.price)}</span>
           {off > 0 && <span className="text-xs text-muted line-through">{formatPrice(product.originalPrice!)}</span>}
           {off > 0 && (
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-500">
+            <span className="rounded-full bg-neon/15 px-2 py-0.5 text-[11px] font-semibold text-neon">
               -{off}%
             </span>
           )}
         </div>
 
         {/* Actions */}
-        <div className="mt-4 flex items-center gap-2">
-          <Link
-            to={href}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-brand/70 bg-brand/15 px-4 py-2.5 text-sm font-semibold transition hover:border-neon hover:bg-brand/30 hover:shadow-[0_0_20px_rgba(0,200,255,.3)]"
-          >
-            View Details <ArrowRight size={15} />
-          </Link>
-          <button
-            type="button"
+        <div className="mt-4 flex items-center gap-2.5">
+          <div className="min-w-0 flex-1">
+            <ButtonLink to={href} variant="outline" size="sm" full>
+              View Details <ArrowRight size={15} />
+            </ButtonLink>
+          </div>
+          <CircleButton
+            size="md"
             onClick={handleQuickAdd}
             aria-label={`Add ${product.name} to cart`}
             title="Add to cart"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-bg2/70 transition hover:border-neon hover:bg-brand/25 hover:text-neon"
           >
             <ShoppingCart size={16} />
-          </button>
+          </CircleButton>
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   )
 }
