@@ -506,6 +506,17 @@
   gap: clamp(2px, 1.2vw, 26px);
 }
 
+/* The dark-on-gold copy the sliding highlight reveals is its own flex row,
+   laid over the real <ul> rather than part of it, so every change to how the
+   list distributes its items has to be repeated here. Spreading only the <ul>
+   left this copy at its natural compact width: the highlight landed on the
+   right item but showed a slice of the wrong label through it - "Products"
+   came out as "ducts" with the next item's icon beside it. */
+.kawn-pill-nav .pill-nav__ink {
+  justify-content: space-between;
+  gap: clamp(2px, 1.2vw, 26px);
+}
+
 /*
  * The collapsed menu is the exception. It drops BELOW the bar, over the page,
  * so it is the one part that still needs a surface of its own - `surface=none`

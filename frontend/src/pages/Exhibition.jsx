@@ -10,7 +10,14 @@ import { useCart, useToasts } from '../store'
 import { formatPrice } from '../utils/format'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import NotFound from './NotFound'
-const DEFAULT_SLUG = 'skydrive-x1'
+/**
+ * The exhibit `/exhibition` opens on, read from the catalogue instead of
+ * written down. This used to be a hardcoded `'skydrive-x1'`, which rotted
+ * silently when the products were renamed: the redirect still fired, but
+ * landed on a slug nothing matched, so the bare route - the one the navbar
+ * links to - answered "that exhibit isn't part of the exhibition".
+ */
+const DEFAULT_SLUG = exhibitionProducts[0]?.slug
 export default function Exhibition() {
   const { slug } = useParams()
   // keyed so camera view state resets whenever the exhibit changes
@@ -22,7 +29,14 @@ function ExhibitionContent({ slug }) {
   const push = useToasts((s) => s.push)
   const product = getProductBySlug(slug ?? DEFAULT_SLUG)
   useDocumentTitle(product ? `${product.name} · 3D Exhibition` : '3D Exhibition')
-  if (!slug) return <Navigate to={`/exhibition/${DEFAULT_SLUG}`} replace />
+  // No slug and nothing to default to means the catalogue carries no 3D
+  // exhibit at all; redirecting to `/exhibition/undefined` would only hide that.
+  if (!slug)
+    return DEFAULT_SLUG ? (
+      <Navigate to={`/exhibition/${DEFAULT_SLUG}`} replace />
+    ) : (
+      <NotFound message="The exhibition has no exhibits yet." />
+    )
   if (!product) return <NotFound message="That exhibit isn’t part of the exhibition." />
   if (!product.has3D)
     return <NotFound message={`${product.name} doesn’t have a 3D exhibit yet. You can still view its details.`} />
