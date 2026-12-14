@@ -18,7 +18,7 @@
     "prisma:reset": "prisma migrate reset",
     "db:seed": "node prisma/seed.js",
     "db:seed:storefront": "node prisma/seed-storefront.js",
-    "db:setup": "prisma migrate dev && node prisma/seed.js",
+    "db:setup": "prisma migrate dev && node prisma/seed.js && node prisma/seed-storefront.js",
     "test": "node --test tests/",
     "test:verbose": "node --test --test-reporter=spec tests/"
   },

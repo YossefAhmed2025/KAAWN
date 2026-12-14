@@ -20,91 +20,69 @@ JavaScript (ES Modules) only — there is no TypeScript anywhere in this project
 
 ## 1. Folder structure
 
+The backend is organised by **feature**, not by layer. Everything one resource
+needs — its routes, its HTTP handlers, its business logic and its validation —
+sits in a single folder, so a change to "orders" is a change inside `modules/orders/`
+rather than an edit scattered across five sibling directories.
+
 ```text
 backend/
 ├── prisma/
 │   ├── schema.prisma              # 7 models, 5 enums, indexes, relations
-│   ├── seed.js                    # idempotent seeder
-│   └── seed-data.js              # 8 categories, 24 products (3 per category)
+│   ├── seed.js                    # idempotent seeder (demo catalogue)
+│   ├── seed-data.js               # 8 categories, 24 demo products
+│   └── seed-storefront.js         # mirrors frontend/src/data into Postgres
 │
 ├── src/
 │   ├── config/
-│   │   ├── database.js            # shared PrismaClient + connect/disconnect
-│   │   └── environment.js         # Zod-validated env, fails fast on bad config
+│   │   ├── env.js                 # Zod-validated env, fails fast on bad config
+│   │   └── database.js            # shared PrismaClient + connect/disconnect
 │   │
-│   ├── controllers/               # HTTP layer only: read req, call service, send envelope
-│   │   ├── auth.controller.js
-│   │   ├── user.controller.js
-│   │   ├── category.controller.js
-│   │   ├── product.controller.js
-│   │   ├── cart.controller.js
-│   │   ├── order.controller.js
-│   │   ├── admin.controller.js
-│   │   └── upload.controller.js
+│   ├── modules/                   # one folder per resource
+│   │   ├── auth/                  # register, login, logout, me
+│   │   ├── users/                 # profile, password, admin directory
+│   │   ├── categories/
+│   │   ├── products/
+│   │   ├── cart/
+│   │   ├── orders/                # includes the transactional checkout
+│   │   ├── uploads/               # asset URL strategy (local -> R2/Supabase)
+│   │   └── admin/                 # dashboard aggregates + the admin router
 │   │
-│   ├── services/                  # business logic + all database access
-│   │   ├── auth.service.js
-│   │   ├── user.service.js
-│   │   ├── category.service.js
-│   │   ├── product.service.js
-│   │   ├── cart.service.js
-│   │   ├── order.service.js       # the transactional checkout
-│   │   ├── admin.service.js       # dashboard aggregates
-│   │   └── storage.service.js     # asset URL strategy (local -> R2/Supabase)
+│   ├── shared/                    # anything more than one module needs
+│   │   ├── middlewares/           # auth, admin, validate, error, rateLimit, upload
+│   │   ├── utils/                 # ApiError, apiResponse, asyncHandler, token, helpers
+│   │   └── validators/            # common.validator.js — id/slug/pagination fragments
 │   │
-│   ├── routes/
-│   │   ├── index.js               # mounts everything under /api
-│   │   ├── auth.routes.js
-│   │   ├── user.routes.js
-│   │   ├── category.routes.js
-│   │   ├── product.routes.js
-│   │   ├── cart.routes.js
-│   │   ├── order.routes.js
-│   │   └── admin.routes.js        # authenticate + requireAdmin at router level
-│   │
-│   ├── middlewares/
-│   │   ├── auth.middleware.js     # authenticate, optionalAuthenticate
-│   │   ├── admin.middleware.js    # requireAdmin
-│   │   ├── validate.middleware.js # Zod -> replaces req.body/query/params
-│   │   ├── error.middleware.js    # 404 + centralized error handler
-│   │   ├── rateLimit.middleware.js
-│   │   └── upload.middleware.js   # multer config
-│   │
-│   ├── validators/
-│   │   ├── common.validator.js
-│   │   ├── auth.validator.js
-│   │   ├── user.validator.js
-│   │   ├── category.validator.js
-│   │   ├── product.validator.js
-│   │   ├── cart.validator.js
-│   │   └── order.validator.js
-│   │
-│   ├── utils/
-│   │   ├── ApiError.js            # client-safe error class
-│   │   ├── apiResponse.js         # the one response envelope
-│   │   ├── asyncHandler.js
-│   │   ├── generateToken.js       # sign/verify + cookie handling
-│   │   └── helpers.js             # slugs, order numbers, Decimal serialization
-│   │
-│   ├── app.js                     # Express app: security, CORS, parsing, routes
-│   └── server.js                  # boot, DB preflight, graceful shutdown
+│   ├── routes.js                  # mounts every module under /api
+│   ├── app.js                     # Express wiring: security, CORS, parsing, static
+│   └── server.js                  # boot, graceful shutdown
 │
 ├── tests/
-│   └── api.test.js                # integration suite against real HTTP + real DB
+│   └── api.test.js                # 70 integration tests over real HTTP + real Postgres
 │
-├── docs/
-│   └── kawn-api.postman_collection.json
-│
+├── uploads/                       # local staging for images and GLB files
 ├── .env.example
-├── .env                           # gitignored, created locally
-├── .gitignore
 ├── package.json
 └── README.md
+```
+
+Inside a module the files are always the same four:
+
+```text
+modules/orders/
+├── orders.routes.js        # paths, middleware order, which schema guards what
+├── orders.controller.js    # read the request, call the service, send the envelope
+├── orders.service.js       # business logic and every database call
+└── orders.validator.js     # the Zod schemas for this resource
 ```
 
 **Layering rule:** routes → middleware → controller → service → Prisma. Controllers never touch
 Prisma; services never touch `req`/`res`.
 
+The admin router is the one deliberate exception to "a module owns its handlers":
+`modules/admin/admin.routes.js` mounts handlers from `products`, `categories` and
+`users` rather than keeping a second copy, so the storefront and the dashboard
+can never drift apart in how they read or write a row.
 ---
 
 ## 2. Database schema and relationships
@@ -357,7 +335,7 @@ cash-on-delivery payment to `PAID`.
 ## 5. Order processing
 
 `POST /api/orders` runs entirely inside **one interactive Prisma transaction**
-(`src/services/order.service.js`):
+(`src/modules/orders/orders.service.js`):
 
 1. Authentication is verified by middleware.
 2. The cart rows are re-read **inside** the transaction.
@@ -399,7 +377,7 @@ PostgreSQL stores **only URLs**. No GLB or GLTF binary is ever written to the da
 A `model3DUrl` without a `model3DFormat` is rejected with 422 — a viewer that cannot tell the format
 fails silently, which is worse than a clear error. Send `""` for both to clear them.
 
-**Storage path.** `src/services/storage.service.js` isolates URL construction behind one driver
+**Storage path.** `src/modules/uploads/storage.service.js` isolates URL construction behind one driver
 boundary. Today's driver is `local`: admin uploads land in `backend/uploads/{images,models}/` with
 randomized filenames and are served from `/uploads` with the correct MIME types
 (`model/gltf-binary`, `model/gltf+json`) so three.js can load them cross-origin. Switching to
@@ -434,7 +412,7 @@ Copy `.env.example` to `.env` and fill it in. `.env` is gitignored.
 | `MAX_UPLOAD_SIZE_MB` | no | `10` | per-file upload limit |
 | `TRUST_PROXY` | no | `false` | set `true` behind Nginx/Render/Railway |
 
-`src/config/environment.js` validates all of this with Zod at boot and **exits with a clear message
+`src/config/env.js` validates all of this with Zod at boot and **exits with a clear message
 naming the offending variables** (never their values) if anything is wrong. A `JWT_SECRET` still
 containing a placeholder refuses to start in production.
 
@@ -529,8 +507,9 @@ of serving confusing 500s.
 | `npm run prisma:deploy` | apply migrations in production |
 | `npm run prisma:studio` | browse the database in a GUI |
 | `npm run prisma:reset` | **destructive** — drop, re-migrate, re-seed |
-| `npm run db:seed` | seed the catalogue and dev admin |
-| `npm run db:setup` | migrate + seed in one step |
+| `npm run db:seed` | seed the demo catalogue and dev admin |
+| `npm run db:seed:storefront` | mirror the storefront catalogue into Postgres |
+| `npm run db:setup` | migrate, seed the admin, then load the storefront catalogue |
 | `npm test` | integration suite (needs a migrated, seeded DB) |
 | `npm run test:verbose` | same, with per-test output |
 
