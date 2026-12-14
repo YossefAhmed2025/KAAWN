@@ -91,7 +91,7 @@ export default function ChapterLiving() {
                   }}
                 />
 
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                <div className="keep-white absolute inset-x-0 bottom-0 p-5 sm:p-6">
                   <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
                       <h3 className="k-display truncate text-xl sm:text-2xl">{product.name}</h3>

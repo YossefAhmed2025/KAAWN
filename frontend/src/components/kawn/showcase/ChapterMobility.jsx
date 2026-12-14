@@ -69,7 +69,7 @@ export default function ChapterMobility() {
             }}
           />
 
-          <div className="absolute inset-y-0 left-0 flex w-full max-w-xl flex-col justify-center px-6 sm:px-14">
+          <div className="keep-white absolute inset-y-0 left-0 flex w-full max-w-xl flex-col justify-center px-6 sm:px-14">
             <p className="k-label">{formatPrice(current.price)}</p>
             <h3 className="k-display mt-3 text-[clamp(2rem,4.6vw,3.6rem)]">{current.name}</h3>
             <p className="k-body mt-3 max-w-sm text-sm sm:text-base">{current.tagline}</p>

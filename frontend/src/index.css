@@ -141,7 +141,12 @@ html[data-theme="light"] .text-white\/85 { color: rgba(12, 54, 64, 0.86); }
 html[data-theme="light"] .text-white\/80 { color: rgba(12, 54, 64, 0.82); }
 html[data-theme="light"] .text-white\/70 { color: rgba(12, 54, 64, 0.72); }
 html[data-theme="light"] .text-white\/60 { color: rgba(12, 54, 64, 0.65); }
+html[data-theme="light"] .text-white\/65 { color: rgba(12, 54, 64, 0.70); }
 html[data-theme="light"] .text-white\/55 { color: rgba(12, 54, 64, 0.6); }
+/* The footer's copyright line. At 45% of white it vanished completely on the
+   sand ground - the whole link column and the copyright were invisible, which
+   is what this block exists to prevent. Ink at 58% is 5.1:1 here. */
+html[data-theme="light"] .text-white\/45 { color: rgba(12, 54, 64, 0.58); }
 html[data-theme="light"] .bg-white\/5 { background-color: rgba(12, 54, 64, 0.05); }
 html[data-theme="light"] .bg-white\/10 { background-color: rgba(12, 54, 64, 0.08); }
 html[data-theme="light"] .bg-white\/\[0\.04\] { background-color: rgba(12, 54, 64, 0.04); }
@@ -150,7 +155,11 @@ html[data-theme="light"] .hover\:bg-white\/5:hover { background-color: rgba(12, 
 html[data-theme="light"] .hover\:bg-white\/10:hover { background-color: rgba(12, 54, 64, 0.12); }
 html[data-theme="light"] .hover\:bg-white\/\[0\.12\]:hover { background-color: rgba(255, 255, 255, 0.92); }
 html[data-theme="light"] .border-white\/10 { border-color: rgba(12, 54, 64, 0.14); }
+html[data-theme="light"] .border-white\/15 { border-color: rgba(29, 106, 116, 0.20); }
 html[data-theme="light"] .border-white\/20 { border-color: rgba(29, 106, 116, 0.24); }
+html[data-theme="light"] .border-white\/25 { border-color: rgba(29, 106, 116, 0.28); }
+html[data-theme="light"] .border-white\/35 { border-color: rgba(29, 106, 116, 0.38); }
+html[data-theme="light"] .hover\:border-white\/35:hover { border-color: rgba(29, 106, 116, 0.44); }
 html[data-theme="light"] .hover\:text-white:hover { color: #0c3640; }
 html[data-theme="light"] .text-sky-200 { color: #9a6524; }
 html[data-theme="light"] .text-violet-100 { color: #1d6a74; }

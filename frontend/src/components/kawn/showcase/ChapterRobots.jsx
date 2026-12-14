@@ -46,7 +46,7 @@ export default function ChapterRobots() {
                 }}
               />
 
-              <div className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
+              <div className="keep-white absolute inset-x-0 bottom-0 p-7 sm:p-9">
                 <p className="k-label">Featured exhibit</p>
                 <h3 className="k-display mt-2 text-3xl sm:text-4xl">{lead.name}</h3>
                 <p className="k-body mt-2 max-w-md text-sm">

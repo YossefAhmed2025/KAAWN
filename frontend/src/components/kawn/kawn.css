@@ -73,8 +73,48 @@ html[data-theme="light"] .kawn-home {
  * ground: under AA, and at this size and letter-spacing it read as disabled
  * text rather than as a label. Solid ink instead, at 6.6:1.
  */
-html[data-theme="light"] .kawn-home .k-label {
+html[data-theme="light"] .kawn-home .k-label,
+html[data-theme="light"] .k-label {
   color: #2d4f54;
+}
+
+/*
+ * Captions that sit on a scrim which stays dark in BOTH themes.
+ *
+ * The exhibit cards darken their own bottom third so the caption can be read
+ * over the model. That scrim is a fixed colour, not a themed one, so the ink
+ * values above would put dark text on a dark panel - which is exactly what
+ * happened to "Atlas Mate H1" and its description. Inside `.keep-white` the
+ * type goes back to its dark-theme colours and stays legible.
+ */
+html[data-theme="light"] .keep-white .k-label {
+  color: rgba(247, 239, 227, 0.72);
+}
+html[data-theme="light"] .keep-white .k-display,
+html[data-theme="light"] .keep-white .k-title {
+  color: #f7efe3;
+}
+html[data-theme="light"] .keep-white .k-body {
+  color: rgba(247, 239, 227, 0.78);
+}
+html[data-theme="light"] .keep-white .k-index {
+  color: rgba(247, 239, 227, 0.44);
+}
+html[data-theme="light"] .keep-white .k-link,
+html[data-theme="light"] .keep-white .k-cta {
+  color: #f0cf9c;
+}
+/* The ghost button takes its colour from --k-text, which light mode turns to
+   ink. On a panel that stays dark that left it unreadable, so it keeps the
+   dark-theme treatment along with everything else in here. */
+html[data-theme="light"] .keep-white .k-btn-ghost {
+  color: #f7efe3;
+  border-color: rgba(247, 239, 227, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+}
+html[data-theme="light"] .keep-white .k-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(247, 239, 227, 0.42);
 }
 
 /* The page sits on one continuous wash rather than a flat fill, so the
@@ -379,6 +419,16 @@ html[data-theme="light"] .kawn-home .k-sec-dark {
   font-family: var(--k-display);
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.38);
+}
+
+/*
+ * On the sand ground a 38% white numeral is not faint, it is absent. These are
+ * a deliberately quiet part of the hierarchy, so the light value stays quiet
+ * too - ink at 42%, which still reads against the wash without competing with
+ * the chapter title beside it.
+ */
+html[data-theme="light"] .kawn-home .k-index {
+  color: rgba(12, 54, 64, 0.42);
 }
 
 .kawn-swap .card-swap-title {
