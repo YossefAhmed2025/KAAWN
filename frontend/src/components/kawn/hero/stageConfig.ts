@@ -1,19 +1,43 @@
-import type { HouseModel } from '../../art/house/houseConfig'
-
 /**
  * What stands on the hero stage.
  *
  * The hero used to be a whole house with a garden around it. It is now the two
- * objects the page is actually selling - the car and the robot - on nothing at
- * all, lit like exhibits. Everything that was scenery is gone.
- *
- * The shape is the same `HouseModel` the loader already understands, so
- * `fitSize` is still the model's real length in metres and `position` is still
- * where its *bottom centre* stands. See GlbModel.
+ * objects the page is actually selling - the car and the robot - presented on
+ * a lit podium. Everything that was scenery is gone, and so is the house code
+ * these types used to be borrowed from.
  */
 
+/** One GLB on the stage, in the shape the loader reads. See GlbModel. */
+export interface StageModel {
+  id: string
+  /** Path under /public. */
+  src: string
+  /**
+   * Length of the model's longest axis in metres - or its height, when
+   * `fitAxis` is 'y'. The loader scales the file to match, so a model authored
+   * in any unit lands at the right size in the scene.
+   */
+  fitSize: number
+  /**
+   * 'longest' suits a car. 'y' suits anything that stands: the robot's
+   * bind-pose box is deeper than it is tall, so fitting its longest axis would
+   * size it by a depth nobody can see.
+   */
+  fitAxis?: 'longest' | 'y'
+  /** Where its *bottom centre* stands, in metres. */
+  position: [number, number, number]
+  rotation: [number, number, number]
+  /**
+   * Pin the horizontal half of the clip's root-bone translation.
+   *
+   * Set it for any model whose animation carries root motion, or the model
+   * walks out of the group that is supposed to be placing it.
+   */
+  lockRootMotion?: boolean
+}
+
 /** The car. Its length runs along its own X, so no turn is needed here. */
-export const stageCar: HouseModel = {
+export const stageCar: StageModel = {
   id: 'car',
   src: '/models/car.glb',
   fitSize: 4.6,
@@ -22,10 +46,12 @@ export const stageCar: HouseModel = {
 }
 
 /**
- * The robot, which does not stay put: `position` is only where its walk is
- * centred. HeroStage drives it along X beside the car.
+ * The robot.
+ *
+ * `position` is unused: HeroStage places the walk relative to the camera, so
+ * that where it stands is decided per frame rather than here. See ROBOT_ORBIT.
  */
-export const stageRobot: HouseModel = {
+export const stageRobot: StageModel = {
   id: 'robot',
   src: '/models/robot.glb',
   /*
@@ -36,24 +62,13 @@ export const stageRobot: HouseModel = {
    */
   fitSize: 2.1,
   fitAxis: 'y',
-  /*
-   * z clears the car.
-   *
-   * Measured from the GLB, the car is 4.60 x 1.24 x 2.27 m at its fitSize, so
-   * its front face is 1.14 m off the centre line. The robot used to walk at
-   * z = 2.5, which put it close enough to read as passing through the
-   * bodywork from the hero's camera angle whenever it reached either end.
-   */
-  /*
-   * Biased left of the car's centre as well as in front of it: at x = 0 the
-   * walk ran the robot right across the car's rear pod, and once the camera
-   * had swung round the two lined up and read as one object.
-   */
-  position: [-0.7, 0, 2.7],
+  position: [0, 0, 0],
   rotation: [0, 0, 0],
+  /* Its one clip animates the `Root` bone's translation. See GlbModel. */
+  lockRootMotion: true,
 }
 
-export const stageModels: HouseModel[] = [stageCar, stageRobot]
+export const stageModels: StageModel[] = [stageCar, stageRobot]
 
 /**
  * The walk.
@@ -65,13 +80,12 @@ export const stageModels: HouseModel[] = [stageCar, stageRobot]
  */
 export const robotWalk = {
   /*
-   * Metres either side of the robot's configured position.
+   * Metres either side of the anchor, along the podium's edge.
    *
-   * Kept well inside the car's 4.6 m length. At a wider span the robot walked
-   * out past the car at both ends, and once the camera had come round it was
-   * clipped by the edge of the frame instead of being beside anything.
+   * ROBOT_ORBIT.radius + this must stay inside the podium, or the robot walks
+   * off the stand at the ends of its beat.
    */
-  span: 1.8,
+  span: 0.8,
   /** Seconds for one full out-and-back. */
   period: 15,
   /** How high the body lifts on each step, in metres. */

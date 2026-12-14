@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Box, ShoppingCart, Star } from 'lucide-react'
-import ProductArt from '../art/ProductArt'
+import ProductModelPreview from './ProductModelPreview'
 import FavoriteButton from '../common/FavoriteButton'
 import { useCart, useToasts } from '../../store'
 import { discountPercent, formatPrice } from '../../utils/format'
@@ -30,7 +30,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[4/3] overflow-hidden">
         <Link to={href} aria-label={`View ${product.name}`} tabIndex={-1} className="block h-full">
           <div className="h-full transition-transform duration-700 group-hover:scale-105">
-            <ProductArt kind={product.kind} accent={product.accent} title={product.name} />
+            <ProductModelPreview product={product} />
           </div>
         </Link>
 

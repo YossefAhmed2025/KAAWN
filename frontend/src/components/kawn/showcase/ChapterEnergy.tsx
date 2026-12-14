@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import ProductArt from '../../art/ProductArt'
+import ProductModelPreview from '../../products/ProductModelPreview'
 import ChapterHead from './ChapterHead'
 import { chapters, resolveProducts } from '../content'
 import { formatPrice } from '../../../utils/format'
@@ -37,7 +37,7 @@ export default function ChapterEnergy() {
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3"
         style={{
           background:
-            'radial-gradient(60% 100% at 50% 100%, rgba(214,248,76,0.14), transparent 70%)',
+            'radial-gradient(60% 100% at 50% 100%, rgba(224,169,94,0.14), transparent 70%)',
         }}
       />
 
@@ -53,7 +53,7 @@ export default function ChapterEnergy() {
               style={delay(i, 150, 60)}
             >
               <div className={`k-media k-tint ${height[i] ?? 'aspect-[3/4]'}`}>
-                <ProductArt kind={product.kind} accent={product.accent} title={product.name} />
+                <ProductModelPreview product={product} />
 
                 {/* A pool of light at the base of each column. */}
                 <div
@@ -61,7 +61,7 @@ export default function ChapterEnergy() {
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
                   style={{
                     background:
-                      'linear-gradient(to top, rgba(214,248,76,0.18), transparent)',
+                      'linear-gradient(to top, rgba(224,169,94,0.18), transparent)',
                   }}
                 />
               </div>

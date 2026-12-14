@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { CartLine, Customer, Order } from '../types'
+import type { CartLine, Customer } from '../types'
 import { getProductById } from '../data/products'
 
 /* ───────── Cart ───────── */
@@ -65,24 +65,17 @@ export const useFavorites = create<FavState>()(
   ),
 )
 
-/* ───────── Orders ───────── */
-interface OrdersState {
-  orders: Order[]
-  place: (order: Order) => void
-  clear: () => void
-}
-export const useOrders = create<OrdersState>()(
-  persist(
-    (set) => ({
-      orders: [],
-      place: (order) => set((s) => ({ orders: [order, ...s.orders] })),
-      clear: () => set({ orders: [] }),
-    }),
-    { name: 'kawn-orders' },
-  ),
-)
+/*
+ * Orders used to live here too, in a `kawn-orders` localStorage bucket with a
+ * status that advanced on a timer. They are server records now - see
+ * `lib/orders.ts` - because an order that exists only in the browser that
+ * placed it cannot be received, fulfilled or cancelled by anyone.
+ *
+ * The old bucket is cleared on `resetDemoData` so a returning visitor is not
+ * left carrying a dead copy of it.
+ */
 
-/* ───────── Profile (demo account) ───────── */
+/* ───────── Profile (delivery details, this browser) ───────── */
 const emptyCustomer: Customer = { fullName: '', email: '', phone: '', address: '', city: '', country: '', postalCode: '' }
 interface ProfileState {
   customer: Customer
@@ -118,12 +111,13 @@ export const useToasts = create<ToastState>((set) => ({
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }))
 
-/** Wipes all demo data stored in this browser. */
+/** Wipes the data this browser holds. Account and orders live on the server. */
 export function resetDemoData() {
   useCart.getState().clear()
   useFavorites.getState().clear()
-  useOrders.getState().clear()
   useProfile.getState().clear()
+  // Left behind by the version that kept orders locally.
+  try { localStorage.removeItem('kawn-orders') } catch { /* private mode */ }
 }
 
 /* ───────── Theme (dark / light) ───────── */

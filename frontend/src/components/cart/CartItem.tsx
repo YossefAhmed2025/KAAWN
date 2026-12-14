@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Minus, Plus, Trash2 } from 'lucide-react'
-import ProductArt from '../art/ProductArt'
+import ProductModelPreview from '../products/ProductModelPreview'
 import { useCart, useToasts } from '../../store'
 import { formatPrice } from '../../utils/format'
 import type { Product } from '../../types'
@@ -12,7 +12,7 @@ export default function CartItem({ product, quantity }: { product: Product; quan
   return (
     <li className="glass flex gap-4 rounded-3xl p-4">
       <Link to={`/product/${product.slug}`} className="h-24 w-32 shrink-0 overflow-hidden rounded-2xl border border-line sm:h-28 sm:w-40" aria-label={`View ${product.name}`}>
-        <ProductArt kind={product.kind} accent={product.accent} />
+        <ProductModelPreview product={product} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
         <div className="flex items-start justify-between gap-3">

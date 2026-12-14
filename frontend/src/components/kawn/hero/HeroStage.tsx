@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { AdaptiveDpr, Shadow, useGLTF } from '@react-three/drei'
+import { AdaptiveDpr, MeshReflectorMaterial, Shadow, useGLTF } from '@react-three/drei'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { GlbModel } from '../../art/house/GlbModel'
+import { GlbModel } from './GlbModel'
 import { robotWalk, stageCar, stageModels, stageRobot } from './stageConfig'
+import { useTheme } from '../../../store'
 
 /**
  * The hero's 3D stage: the car, and the robot walking beside it.
@@ -92,34 +93,38 @@ function StudioEnvironment({ intensity = 1.15 }: { intensity?: number }) {
   return null
 }
 
-/* ──────────────────────────── the ground ─────────────────────── */
+function StageReady({ onReady }: { onReady: () => void }) {
+  useEffect(() => onReady(), [onReady])
+  return null
+}
+
+/* ─────────────────────────── contact ─────────────────────────── */
 
 /**
- * A painted shadow under each exhibit.
+ * The dark patch where a model meets the podium.
  *
- * There is no ground plane in this scene, so there is nothing for a real
- * shadow to land on - these two patches *are* the floor, and without them both
- * models simply hang in the page.
- *
- * drei's `<ContactShadows>` went in first and rendered nothing at all:
- * verified at full opacity, with the plane itself proved to be in frame by
- * swapping its material for flat red. `<Shadow>` is the right tool anyway - it
- * is a radial falloff in a shader rather than a depth pass, which is all a
- * single object standing on nothing ever needed.
+ * The key light casts a real shadow and the podium receives it, but a shadow
+ * map at this distance is soft and pale by the time it reaches the floor -
+ * accurate, and not enough. What tells the eye something is *standing* on a
+ * surface is the tight, dark contact right under it, and that is cheaper to
+ * paint than to raytrace. drei's `<Shadow>` is a radial falloff in a shader,
+ * so this is one quad and no second pass.
  */
-/** The exact mesh drei's `<Shadow>` is, which its ref has to be typed as. */
 type ShadowMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
 
-function ShadowBlob({
+function Contact({
   position,
   size,
-  opacity = 0.9,
+  opacity = 0.75,
+  /** 0 is a soft falloff from the very centre; higher holds a solid core. */
+  colorStop = 0.22,
   innerRef,
 }: {
   position: [number, number, number]
   /** Width and depth in metres. */
   size: [number, number]
   opacity?: number
+  colorStop?: number
   innerRef?: React.Ref<ShadowMesh>
 }) {
   return (
@@ -128,88 +133,214 @@ function ShadowBlob({
       position={position}
       rotation={[-Math.PI / 2, 0, 0]}
       /* Three scale components, not two: a two-element array is not a vector
-         R3F understands, and the shadow came out a fraction of its size. */
+         R3F understands, and the patch came out a fraction of its size. */
       scale={[size[0], size[1], 1]}
       color="#000000"
-      colorStop={0.28}
+      colorStop={colorStop}
       opacity={opacity}
-      renderOrder={-1}
+      renderOrder={2}
     />
   )
 }
 
-/* ──────────────────────────── the walk ───────────────────────── */
-
 /**
- * The robot, pacing the length of the car.
+ * The ambient half of the rig, which is the half that has to know what room
+ * it is in.
  *
- * The file ships exactly one animation clip, so the clip cannot be the walk -
- * it plays regardless, and the travel is driven here instead. Three things
- * make it read as walking rather than sliding:
- *
- *  1. **Position is a sine.** It eases to a stop at each end instead of
- *     reversing at full speed.
- *  2. **It turns to face where it is going**, damped, so the turn takes about
- *     a second rather than snapping through 180 degrees in a single frame.
- *  3. **A small vertical bob**, scaled by how fast it is actually moving, so
- *     the bob stops while it is turning around.
- *
- * All of it runs on refs inside `useFrame`: no state, so no React render.
+ * `groundColor` is the light bouncing up off the floor. Hardcoding it to the
+ * dark page's teal meant that in light mode the undersides of both exhibits
+ * were lit by a floor that was not there — they read as cut out of a
+ * different photograph and pasted onto the sand.
  */
-function WalkingRobot() {
-  const group = useRef<THREE.Group>(null)
-  const shadow = useRef<ShadowMesh>(null)
-  const facing = useRef(Math.PI / 2)
-
-  useFrame((state, delta) => {
-    const node = group.current
-    if (!node) return
-
-    const t = state.clock.elapsedTime
-    const phase = (t / robotWalk.period) * Math.PI * 2
-
-    node.position.x = Math.sin(phase) * robotWalk.span
-
-    // How fast it is travelling: 0 at the turns, 1 mid-stride. The bob and the
-    // lean both scale by this, which is what stops it bouncing on the spot.
-    const speed = Math.abs(Math.cos(phase))
-    node.position.y =
-      Math.abs(Math.sin(t * Math.PI * robotWalk.cadence)) * robotWalk.bob * speed
-
-    /*
-     * Facing. The model looks along +Z at a rotation of zero, so +X is a
-     * quarter turn and -X is a quarter turn the other way. Damped towards the
-     * target rather than set, and frame-rate independent, so the turn looks
-     * like a turn on any refresh rate.
-     */
-    const target = Math.cos(phase) >= 0 ? Math.PI / 2 : -Math.PI / 2
-    facing.current = THREE.MathUtils.lerp(facing.current, target, 1 - Math.pow(0.02, delta))
-    node.rotation.y = facing.current
-    // A touch of lean into the direction of travel.
-    node.rotation.z = -Math.cos(phase) * 0.03
-
-    /*
-     * The shadow tracks the walk in X only. It must not inherit the bob - a
-     * shadow that lifts off the floor with the body is the one mistake that
-     * makes a fake shadow obvious - and it tightens as the robot comes down,
-     * which is the cue that sells contact.
-     */
-    const blob = shadow.current
-    if (blob) {
-      blob.position.x = node.position.x
-      const lift = node.position.y / robotWalk.bob
-      const tight = 1 - lift * 0.18
-      blob.scale.set(tight * 2.4, tight * 1.5, 1)
-      blob.material.opacity = 0.95 - lift * 0.25
-    }
-  })
+function StageLights() {
+  const theme = useTheme((s) => s.theme)
+  const light = theme === 'light'
 
   return (
-    <group position={stageRobot.position}>
-      <ShadowBlob innerRef={shadow} position={[0, 0.012, 0]} size={[2.4, 1.5]} />
-      <group ref={group}>
-        <GlbModel model={stageRobot} />
-      </group>
+    <>
+      <hemisphereLight
+        intensity={light ? 1.0 : 0.7}
+        color={light ? '#fff6e6' : '#c9c0ab'}
+        groundColor={light ? '#cdbfa6' : '#0c3640'}
+      />
+      <ambientLight intensity={light ? 0.6 : 0.45} color={light ? '#fff4e2' : '#cfe6d8'} />
+    </>
+  )
+}
+
+/* ──────────────────────────── the podium ─────────────────────── */
+
+/**
+ * The display stand the exhibits are presented on.
+ *
+ * Two bare models on nothing read as an asset preview. A lit disc with the
+ * car reflected in it reads as a showroom floor, which is the difference
+ * between "here is a model" and "here is something for sale" - and it is the
+ * cheapest way to get there, because the reflection is the scene drawing
+ * itself rather than any new art.
+ *
+ * Geometry is laid out around y = 0 so nothing has to move: the disc's top
+ * face IS the old ground plane the car and the robot already stand on, and
+ * the plinth hangs below it.
+ */
+const PODIUM = {
+  /*
+   * Big enough for the 4.60 m car and the robot's beat beside it, and not a
+   * centimetre more. Every larger value tried (5.6, then 4.5) ran the disc
+   * past the edges of the column, and a stand you cannot see the edge of is
+   * just a floor.
+   */
+  radius: 4.2,
+  /** How far the plinth drops below the standing surface. */
+  drop: 0.2,
+}
+
+/**
+ * The stand's finish, per theme.
+ *
+ * The podium used to be one hardcoded set of near-black teals. Against the
+ * dark page that read as polished stone; against the light page it read as a
+ * hole cut in the paper — a heavy navy blob with two exhibits balanced on it.
+ * A stand is a material, and a material changes with the light in the room,
+ * so it is specified twice.
+ */
+const FINISH = {
+  dark: {
+    face: '#0a2d36',
+    plinth: '#072128',
+    rim: '#d49b57',
+    rimOpacity: 0.42,
+    /** The pool of light on the stone, brightest under the exhibits. */
+    sheen: '#5fa8b8',
+    sheenOpacity: 0.2,
+    env: 0.22,
+    mix: 0.5,
+    metalness: 0.35,
+    roughness: 0.8,
+  },
+  light: {
+    /* Warm pale stone from the KAWN sand family, a touch deeper than the
+       page so the stand still reads as an object sitting on it. */
+    face: '#cdbfa6',
+    plinth: '#b8a88c',
+    rim: '#a9702a',
+    rimOpacity: 0.72,
+    sheen: '#fffaf0',
+    sheenOpacity: 0.42,
+    env: 0.5,
+    mix: 0.35,
+    metalness: 0.2,
+    roughness: 0.62,
+  },
+} as const
+
+/**
+ * A soft radial pool, painted once into a canvas and used as the stand's
+ * light.
+ *
+ * Without it the disc is one flat tone edge to edge, which is what made it
+ * read as a sticker rather than as a lit surface. A gradient that is bright
+ * under the exhibits and falls away to nothing at the rim is what a spot above
+ * a plinth actually does.
+ */
+function useSheenTexture() {
+  return useMemo(() => {
+    const size = 256
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = size
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+    g.addColorStop(0, 'rgba(255,255,255,1)')
+    g.addColorStop(0.45, 'rgba(255,255,255,0.55)')
+    g.addColorStop(0.78, 'rgba(255,255,255,0.14)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, size, size)
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    return tex
+  }, [])
+}
+
+function Podium() {
+  const theme = useTheme((s) => s.theme)
+  const f = theme === 'light' ? FINISH.light : FINISH.dark
+  const sheen = useSheenTexture()
+
+  return (
+    <group>
+      {/*
+        The reflective face. `mirror` is kept low and the blur high on
+        purpose: a true mirror under a hero turns every pixel of bodywork into
+        a second, upside-down car competing with the first. What sells the
+        floor is a suggestion of the car in it, not a copy.
+      */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+        <circleGeometry args={[PODIUM.radius, 96]} />
+        <MeshReflectorMaterial
+          /*
+           * `depthScale` is deliberately 0. The depth blend fades the
+           * reflection by distance and needs a depth buffer with something in
+           * it — this canvas is alpha with no ground and no background, so
+           * most of that buffer is empty and the blend came back as hard
+           * diagonal bands across the whole disc.
+           */
+          resolution={2048}
+          blur={[0, 0]}
+          mixBlur={0}
+          mixStrength={f.mix}
+          depthScale={0}
+          mirror={0.08}
+          color={f.face}
+          metalness={f.metalness}
+          roughness={f.roughness}
+          envMapIntensity={f.env}
+        />
+      </mesh>
+
+      {/* The pool of light on the stone. Additive, so it lifts the centre
+          without washing the reflection out of it. */}
+      {sheen && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+          <circleGeometry args={[PODIUM.radius, 96]} />
+          <meshBasicMaterial
+            map={sheen}
+            color={f.sheen}
+            transparent
+            opacity={f.sheenOpacity}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
+
+      {/* The rim: one fine bright line, so the stand reads as a made object
+          with a machined edge rather than as a hole in the page. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
+        <ringGeometry args={[PODIUM.radius - 0.055, PODIUM.radius, 128]} />
+        <meshBasicMaterial color={f.rim} transparent opacity={f.rimOpacity} toneMapped={false} depthWrite={false} />
+      </mesh>
+
+      {/* A wider, much fainter halo just inside it, which is what stops the
+          single line looking drawn on. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]}>
+        <ringGeometry args={[PODIUM.radius - 0.42, PODIUM.radius - 0.055, 128]} />
+        <meshBasicMaterial color={f.rim} transparent opacity={f.rimOpacity * 0.16} toneMapped={false} depthWrite={false} />
+      </mesh>
+
+      {/* The side of the stand. Slightly wider at the base so it reads as a
+          plinth catching the key light, not as a disc floating on its edge. */}
+      <mesh position={[0, -PODIUM.drop / 2, 0]} receiveShadow>
+        <cylinderGeometry args={[PODIUM.radius, PODIUM.radius + 0.16, PODIUM.drop, 96]} />
+        <meshStandardMaterial
+          color={f.plinth}
+          roughness={0.8}
+          metalness={0.15}
+          envMapIntensity={f.env + 0.08}
+        />
+      </mesh>
     </group>
   )
 }
@@ -219,55 +350,47 @@ function WalkingRobot() {
 /** Where the orbit starts and how far it travels across the hero's scroll. */
 const ORBIT = {
   /*
-   * Aimed *above* the exhibits, not at them.
+   * Aimed at the exhibits, square on.
    *
-   * The headline owns the middle of the frame. Pointing the camera at the car
-   * put the car behind the word "now"; lifting the look-point a metre and a
-   * half over it drops the whole group into the lower third, where there is
-   * nothing but the sub-head and clear space. Nothing else about the shot
-   * needed to change.
+   * It used to be aimed above and to the left of them, because the headline
+   * owned the middle of the frame and the car had to be kept out of it. The
+   * stage now has its own half of the hero, so there is nothing to dodge: the
+   * shot can be a product shot again, pointed a little over the car's roofline
+   * so the podium sits in the lower third rather than on the centre line.
    */
-  target: new THREE.Vector3(0, 1.5, 0.4),
-  /**
-   * Added to the target to get the point the camera actually *looks* at,
-   * while it still orbits the target itself.
-   *
-   * Aiming left of the exhibits and above them pushes the pair into the lower
-   * right of the frame, which is the only quarter the headline, the sub-head
-   * and the buttons all leave alone. Panning like this rather than moving the
-   * objects keeps the orbit centred on them, so they do not swing in and out
-   * of shot as the camera comes round.
-   *
-   * It is faded out across the scroll - see `recentre`. Held at full strength
-   * the whole way down, the same angular pan threw the pair off the bottom
-   * corner as the camera closed in, and the hero ended on an empty frame.
-   */
-  lookOffset: new THREE.Vector3(-3.8, 1.12, 0),
-  /**
-   * How much of the pan survives at the bottom of the hero.
-   *
-   * The copy has faded out by about a third of the way down, so from there on
-   * there is nothing to make room for: the pan unwinds and the exhibits drift
-   * back to the middle of the frame as the camera comes round to them.
-   */
-  recentre: 0.12,
-  radius: 12.6,
+  target: new THREE.Vector3(0, 1.15, 0),
+  /** Closer than the old wide shot - the canvas is narrower now, and a hero
+      selling something wants the thing large. */
+  radius: 13.0,
   startAngle: 0.62,
   /** Radians swept from the top of the hero to the bottom. */
   sweep: 1.25,
-  startHeight: 4.1,
   /*
-   * Not much lower than it starts. The robot stands 2.1 m and walks nearer the
-   * camera than the car does, so a camera that drops to eye level pushes its
-   * feet off the bottom of the frame as the shot closes in.
+   * A lower, flatter camera than the old one. Three-quarter front at roughly
+   * shoulder height is the angle every showroom photograph is taken from; the
+   * previous shot looked down on the car from above its roof, which reads as a
+   * site plan.
    */
-  endHeight: 3.2,
+  startHeight: 3.6,
+  endHeight: 2.7,
   /** How far the camera closes in across the scroll. */
-  dolly: 2.6,
+  dolly: 1.5,
+  /*
+   * Slides the whole shot sideways within the column, in metres along the
+   * camera's own right vector.
+   *
+   * The stage is not symmetrical any more - the robot always walks to the
+   * camera's left - so a camera pointed straight at the car leaves dead space
+   * on one side and crops the robot on the other. This recentres the pair
+   * without moving either of them, and because it is measured in camera space
+   * it holds for every angle of the orbit.
+   */
+  frameShift: 0.45,
 }
 
-const tmpTarget = new THREE.Vector3()
 const tmpLook = new THREE.Vector3()
+
+const tmpTarget = new THREE.Vector3()
 
 function ScrollCamera({ progressRef }: { progressRef: { current: number } }) {
   const camera = useThree((s) => s.camera)
@@ -306,30 +429,155 @@ function ScrollCamera({ progressRef }: { progressRef: { current: number } }) {
 
     camera.position.copy(current.current)
 
-    // The pan unwinds as the copy fades, so the shot ends on the exhibits
-    // rather than on the empty half of the frame they were making room for.
-    tmpLook
-      .copy(ORBIT.target)
-      .addScaledVector(ORBIT.lookOffset, THREE.MathUtils.lerp(1, ORBIT.recentre, p))
+    tmpLook.set(
+      ORBIT.target.x - Math.sin(angle) * ORBIT.frameShift,
+      ORBIT.target.y,
+      ORBIT.target.z + Math.cos(angle) * ORBIT.frameShift,
+    )
     camera.lookAt(tmpLook)
   })
 
   return null
 }
 
+/* ──────────────────────────── the walk ───────────────────────── */
+
+/**
+ * The robot, pacing the length of the car.
+ *
+ * The file ships exactly one animation clip, so the clip cannot be the walk -
+ * it plays regardless, and the travel is driven here instead. Three things
+ * make it read as walking rather than sliding:
+ *
+ *  1. **Position is a sine.** It eases to a stop at each end instead of
+ *     reversing at full speed.
+ *  2. **It turns to face where it is going**, damped, so the turn takes about
+ *     a second rather than snapping through 180 degrees in a single frame.
+ *  3. **A small vertical bob**, scaled by how fast it is actually moving, so
+ *     the bob stops while it is turning around.
+ *
+ * All of it runs on refs inside `useFrame`: no state, so no React render.
+ */
+/**
+ * Where on the podium the walk happens, relative to wherever the camera is.
+ *
+ * A fixed spot cannot work. The shot orbits roughly 71 degrees across the
+ * hero, and every fixed position tried - in front of the car, off its left
+ * end, out at the podium's edge - was beside the car at one end of that
+ * sweep and lined up with it at the other, where the robot then read as
+ * standing on the roof.
+ *
+ * So the walk is placed in the camera's frame instead of the stage's: a
+ * constant angle round from wherever the camera is, which puts the robot to
+ * its left and nearer to it than the car for the whole orbit, by
+ * construction rather than by luck.
+ */
+const ROBOT_ORBIT = {
+  /*
+   * Radians round from the camera's own angle. Positive is screen-left.
+   *
+   * This is a balance, not a maximum. The lead also brings the robot nearer
+   * the camera, where it is drawn larger - so too small (0.62) and it covered
+   * the car's cabin, too large (1.0) and it walked out of the column
+   * altogether. At 0.8 it clears the car's near pod and stays in frame.
+   */
+  lead: 0.8,
+  /** Distance from the stage centre. Plus the walk this must stay well inside
+      the podium - at 3.1 the robot reached its rim and looked as though it
+      were stepping off the edge. */
+  radius: 2.9,
+}
+
+function WalkingRobot({ progressRef }: { progressRef: { current: number } }) {
+  /** Places the walk on the podium; rotated so its local +X is the tangent. */
+  const anchor = useRef<THREE.Group>(null)
+  const group = useRef<THREE.Group>(null)
+  const contact = useRef<ShadowMesh>(null)
+  const facing = useRef(Math.PI / 2)
+
+  useFrame((state, delta) => {
+    const node = group.current
+    const base = anchor.current
+    if (!node || !base) return
+
+    const t = state.clock.elapsedTime
+    const phase = (t / robotWalk.period) * Math.PI * 2
+
+    /*
+     * Follow the camera round. `phi` is the camera's own azimuth plus the
+     * lead, and the anchor is turned by -(phi + 90°) so that everything
+     * below - the walk along local X, and the quarter turns that face it -
+     * works in exactly the coordinates it was written for.
+     */
+    const phi = ORBIT.startAngle + progressRef.current * ORBIT.sweep + ROBOT_ORBIT.lead
+    base.position.set(
+      Math.cos(phi) * ROBOT_ORBIT.radius,
+      0,
+      Math.sin(phi) * ROBOT_ORBIT.radius,
+    )
+    base.rotation.y = -(phi + Math.PI / 2)
+
+    node.position.x = Math.sin(phase) * robotWalk.span
+
+    // How fast it is travelling: 0 at the turns, 1 mid-stride. The bob and the
+    // lean both scale by this, which is what stops it bouncing on the spot.
+    const speed = Math.abs(Math.cos(phase))
+    node.position.y =
+      Math.abs(Math.sin(t * Math.PI * robotWalk.cadence)) * robotWalk.bob * speed
+
+    /*
+     * Facing. The model looks along +Z at a rotation of zero, so +X is a
+     * quarter turn and -X is a quarter turn the other way. Damped towards the
+     * target rather than set, and frame-rate independent, so the turn looks
+     * like a turn on any refresh rate.
+     */
+    const target = Math.cos(phase) >= 0 ? Math.PI / 2 : -Math.PI / 2
+    facing.current = THREE.MathUtils.lerp(facing.current, target, 1 - Math.pow(0.02, delta))
+    node.rotation.y = facing.current
+    // A touch of lean into the direction of travel.
+    node.rotation.z = -Math.cos(phase) * 0.03
+
+    /*
+     * The patch follows the walk in X only. It must not inherit the bob - a
+     * contact shadow that lifts off the floor with the body is the one
+     * mistake that makes a painted one obvious - and it tightens as the robot
+     * comes down, which is the cue that sells the step.
+     */
+    const patch = contact.current
+    if (patch) {
+      patch.position.x = node.position.x
+      const lift = node.position.y / robotWalk.bob
+      const tight = 1 - lift * 0.2
+      patch.scale.set(tight * 1.4, tight * 1, 1)
+      patch.material.opacity = 0.9 - lift * 0.25
+    }
+  })
+
+  return (
+    <group ref={anchor}>
+      <Contact innerRef={contact} position={[0, 0.012, 0]} size={[1.4, 1]} opacity={0.9} />
+      <group ref={group}>
+        <GlbModel model={stageRobot} />
+      </group>
+    </group>
+  )
+}
+
 /* ───────────────────────────── stage ─────────────────────────── */
 
 export default function HeroStage({
   progressRef,
+  onReady,
 }: {
   progressRef: { current: number }
+  onReady: () => void
 }) {
   return (
     <Canvas
       dpr={[1, 1.7]}
       shadows
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      camera={{ fov: 40, near: 0.1, far: 120, position: [10.2, 4.1, 7.7] }}
+      camera={{ fov: 38, near: 0.1, far: 120, position: [9.1, 3.6, 6.5] }}
       style={{ pointerEvents: 'none', background: 'transparent' }}
     >
       {/*
@@ -341,8 +589,7 @@ export default function HeroStage({
       {/* Lit harder than the old night scene: there are no glowing windows
           and no lit garden left to carry it, so the key and the fill are now
           doing all of the work on two fairly dark-bodied models. */}
-      <hemisphereLight intensity={0.7} color="#9fc4ae" groundColor="#0b2117" />
-      <ambientLight intensity={0.45} color="#cfe6d8" />
+      <StageLights />
       <directionalLight
         position={[-7, 8, 7]}
         intensity={3.4}
@@ -358,27 +605,34 @@ export default function HeroStage({
         shadow-camera-far={34}
       />
       {/* The rim, and a soft kicker opposite the key. */}
-      <directionalLight position={[6, 3.5, -8]} intensity={2.6} color="#d6f84c" />
-      <directionalLight position={[8, 2, 6]} intensity={0.9} color="#bcd8e8" />
+      <directionalLight position={[6, 3.5, -8]} intensity={2.6} color="#d9a85f" />
+      <directionalLight position={[8, 2, 6]} intensity={0.9} color="#cfe0d8" />
 
       <Suspense fallback={null}>
+        <StageReady onReady={onReady} />
         <StudioEnvironment />
 
         {/*
-          The shadows are the only thing anchoring any of this: there is no
-          ground plane left for a real shadow to fall on, so these two patches
-          *are* the floor. Without them both models simply hang in the page.
+          Both models used to sit on hand-painted radial shadows, because
+          there was no ground in the scene for a real one to land on. The
+          podium is that ground, so the key light's shadow map does the job
+          properly now - and a real shadow tracks the robot's walk and the
+          bob in its stride for free, which the painted one had to fake.
         */}
-        {/* Sized off the measured models: the car is 4.60 x 1.24 x 2.27 m at
-            its configured fitSize, so its shadow is a little wider than its
-            own footprint, which is what a soft overhead key would cast. */}
-        <ShadowBlob position={[0, 0.01, 0]} size={[6.6, 3.6]} opacity={0.95} />
+        <Podium />
+
+        {/* Sized off the measured model - the car is 4.60 x 1.24 x 2.27 m at
+            its configured fitSize - and deliberately soft-centred: this car
+            hovers on pods rather than sitting on wheels, so the gap under it
+            shows, and a tight dark core read as a disc painted on the floor
+            rather than as shade. */}
+        <Contact position={[0, 0.01, 0]} size={[6, 3.2]} opacity={0.45} colorStop={0} />
 
         <group position={stageCar.position} rotation={stageCar.rotation}>
           <GlbModel model={stageCar} />
         </group>
 
-        <WalkingRobot />
+        <WalkingRobot progressRef={progressRef} />
       </Suspense>
 
       <PointerTracker />

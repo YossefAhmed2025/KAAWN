@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import SearchBar from '../common/SearchBar'
-import ProductArt from '../art/ProductArt'
+import ProductModelPreview from '../products/ProductModelPreview'
 import { products } from '../../data/products'
 import { getCategoryById } from '../../data/categories'
 import { formatPrice } from '../../utils/format'
@@ -40,7 +40,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
           {results.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => go(p.slug)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-white/5">
-                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-line"><ProductArt kind={p.kind} accent={p.accent} /></div>
+                <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-line"><ProductModelPreview product={p} /></div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="truncate text-xs text-muted">{getCategoryById(p.categoryId)?.name}</p>

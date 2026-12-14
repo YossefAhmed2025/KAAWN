@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Box, ShoppingCart } from 'lucide-react'
 import ThreeDViewer from '../components/exhibition/ThreeDViewer'
 import ViewGallery from '../components/exhibition/ViewGallery'
-import ProductArt from '../components/art/ProductArt'
+import ProductModelPreview from '../components/products/ProductModelPreview'
 import Button, { ButtonLink } from '../components/common/Button'
 import { exhibitionProducts, getProductBySlug } from '../data/products'
 import { useCart, useToasts } from '../store'
@@ -63,7 +63,7 @@ function ExhibitionContent({ slug }: { slug?: string }) {
           {exhibitionProducts.map((p) => (
             <Link key={p.id} to={`/exhibition/${p.slug}`} aria-current={p.id === product.id ? 'page' : undefined}
               className={`w-40 shrink-0 overflow-hidden rounded-2xl border transition sm:w-48 ${p.id === product.id ? 'border-neon shadow-[0_0_18px_rgba(0,229,255,.35)]' : 'border-line opacity-80 hover:opacity-100'}`}>
-              <div className="aspect-[4/3]"><ProductArt kind={p.kind} accent={p.accent} /></div>
+              <div className="aspect-[4/3]"><ProductModelPreview product={p} /></div>
               <p className="truncate bg-card/80 px-3 py-2 text-sm font-medium">{p.name}</p>
             </Link>
           ))}

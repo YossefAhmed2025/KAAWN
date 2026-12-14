@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import ProductArt from '../../art/ProductArt'
+import ProductModelPreview from '../../products/ProductModelPreview'
 import ChapterHead from './ChapterHead'
 import { chapters, resolveProducts } from '../content'
 import { formatPrice } from '../../../utils/format'
@@ -34,12 +34,16 @@ export default function ChapterRobots() {
             className="k-group k-reveal k-reveal-scale lg:col-span-7"
             style={delay(0, 0, 40)}
           >
-            <div className="k-media k-tint aspect-[4/3] sm:aspect-[16/11]">
-              <ProductArt kind={lead.kind} accent={lead.accent} title={lead.name} scene />
+            <div className="k-media k-tint k-tint-soft aspect-[4/3] sm:aspect-[7/5]">
+              <ProductModelPreview product={lead} scene fit={1.18} lift={0.2} />
+              {/* The caption sits on the plinth, so the scrim only has to
+                  darken the bottom third - any higher and it starts eating the
+                  exhibit's legs. */}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  background: 'linear-gradient(to top, rgba(6,15,12,0.88) 2%, transparent 55%)',
+                  background:
+                    'linear-gradient(to top, rgba(4,12,15,0.92) 0%, rgba(4,12,15,0.62) 22%, transparent 48%)',
                 }}
               />
 
@@ -67,11 +71,11 @@ export default function ChapterRobots() {
               <Link
                 key={product.id}
                 to={`/exhibition/${product.slug}`}
-                className="k-panel k-group k-reveal k-reveal-right flex items-center gap-5 rounded-3xl p-4 transition-colors duration-500 hover:bg-white/[0.09]"
+                className="k-panel k-group k-reveal k-reveal-right flex items-center gap-5 rounded-3xl p-5 transition-colors duration-500 hover:bg-white/[0.09]"
                 style={delay(i, 130, 160)}
               >
-                <div className="k-media k-tint aspect-square w-28 shrink-0 rounded-2xl sm:w-32">
-                  <ProductArt kind={product.kind} accent={product.accent} title={product.name} />
+                <div className="k-media k-tint k-tint-soft aspect-square w-32 shrink-0 rounded-2xl sm:w-36">
+                  <ProductModelPreview product={product} fit={1.12} />
                 </div>
 
                 <div className="min-w-0 flex-1">

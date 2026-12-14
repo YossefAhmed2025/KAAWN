@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    /* The project is ESM ("type": "module"). NodeNext makes TypeScript resolve
+       imports exactly the way Node will at runtime, which is why every relative
+       import below carries an explicit `.js` extension even though the file on
+       disk is `.ts` - that is the extension Node sees after compilation. */
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    "rootDir": "src",
+    "outDir": "dist",
+
+    /* Every strictness flag on. This is a fresh migration, so there is no
+       legacy code to grandfather in - the cost of turning these on later is
+       far higher than paying for them now. */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": false,
+
+    /* `import type` is never elided silently: a type-only import that was
+       written as a value import becomes an error rather than a runtime import
+       of a module that only exists at compile time. */
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    "sourceMap": true,
+    "declaration": false,
+    "removeComments": false
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

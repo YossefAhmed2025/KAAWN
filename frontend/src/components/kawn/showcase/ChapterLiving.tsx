@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
-import ProductArt from '../../art/ProductArt'
+import ProductModelPreview from '../../products/ProductModelPreview'
 import { chapters, resolveProducts } from '../content'
 import { formatPrice } from '../../../utils/format'
 import { delay, useReveal } from '../useReveal'
@@ -76,7 +76,7 @@ export default function ChapterLiving() {
               style={delay(i, 120, 140)}
             >
               <div className={`k-media k-tint ${ratio[i] ?? 'aspect-[4/3]'}`}>
-                <ProductArt kind={product.kind} accent={product.accent} title={product.name} />
+                <ProductModelPreview product={product} />
 
                 <div
                   className="pointer-events-none absolute inset-0"

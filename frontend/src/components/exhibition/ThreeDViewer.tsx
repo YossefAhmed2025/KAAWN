@@ -1,19 +1,19 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Float, Lightformer, OrbitControls, Sparkles } from '@react-three/drei'
-import { DoubleSide, MathUtils, Vector3, type Group } from 'three'
+import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei'
+import { MathUtils, Vector3, type Group, type PerspectiveCamera } from 'three'
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Maximize2, Minimize2, RotateCcw, RotateCw, X, ZoomIn, ZoomOut, Box, TriangleAlert } from 'lucide-react'
 import ErrorBoundary from '../common/ErrorBoundary'
-import ProductArt from '../art/ProductArt'
+import ProductStage from '../art/ProductStage'
 import ModelLoader from './ModelLoader'
-import { ANCHORS, MODEL_META, ORBIT_TARGET, VIEW_PRESETS, type ViewKey } from './modelConfig'
-import type { ModelKind, Product } from '../../types'
+import { Exhibit, StudioLights } from './stageKit'
+import { frameExhibit, type ExhibitBounds } from './fit'
+import { VIEWER_FIT, VIEW_DIRECTIONS, type ViewKey } from './modelConfig'
+import type { Product } from '../../types'
 
 type Controls = ComponentRef<typeof OrbitControls>
 type V3 = [number, number, number]
 interface Goal { pos: V3; id: number }
-
-const GROUNDED: ModelKind[] = ['house', 'turbine', 'exo', 'robot', 'arm']
 
 const hasWebGL = () => {
   try {
@@ -22,19 +22,22 @@ const hasWebGL = () => {
   } catch { return false }
 }
 
-/* ───────── in-canvas pieces ───────── */
-function Platform({ accent }: { accent: string }) {
-  return (
-    <group position={[0, -1.9, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[3.6, 96]} /><meshStandardMaterial color="#06122c" metalness={0.9} roughness={0.35} /></mesh>
-      {[1.4, 2.3, 3.2].map((r, i) => (
-        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005 * (i + 1), 0]}>
-          <ringGeometry args={[r - 0.03, r, 96]} /><meshBasicMaterial color={accent} transparent opacity={0.95 - i * 0.22} toneMapped={false} />
-        </mesh>
-      ))}
-      <mesh position={[0, 2.2, 0]}><cylinderGeometry args={[2.4, 3.0, 4.4, 64, 1, true]} /><meshBasicMaterial color={accent} transparent opacity={0.05} side={DoubleSide} depthWrite={false} /></mesh>
-    </group>
-  )
+/**
+ * Where the three info points sit, derived from the piece's own normalised
+ * bounds rather than hand-typed per model.
+ *
+ * The old table held three positions per `kind`, tuned against whichever GLB
+ * was wired up when it was written. Swap the model and the points drifted off
+ * into empty space beside it — which is exactly what they were doing. Reading
+ * the measured box instead keeps them on the product, whatever it is.
+ */
+function anchorsFor(bounds: ExhibitBounds | null): [V3, V3, V3] {
+  const [hx, hy, hz] = bounds?.half ?? [0.6, 0.6, 0.6]
+  return [
+    [hx * 0.55, hy * 0.60, hz * 0.55],
+    [-hx * 0.62, hy * 0.02, hz * 0.62],
+    [hx * 0.38, -hy * 0.58, hz * 0.52],
+  ]
 }
 
 /**
@@ -73,7 +76,7 @@ function HotspotButton({ label, active, onClick, setRef }: { label: string; acti
         <span className="absolute inset-0 animate-[pulse-ring_2s_ease-out_infinite] rounded-full border border-neon" />
         <span className={`h-2.5 w-2.5 rounded-full ${active ? 'bg-white' : 'bg-neon'}`} />
       </span>
-      <span className={`hidden rounded-lg border px-2.5 py-1 text-xs font-medium backdrop-blur sm:inline ${active ? 'border-neon bg-brand/60 text-white' : 'border-line bg-bg/80 text-white/90'}`}>{label}</span>
+      <span className={`hidden rounded-lg border px-2.5 py-1 text-xs font-medium backdrop-blur sm:inline ${active ? 'border-neon bg-brand/60 text-ink' : 'border-line bg-bg/80 text-ink/90'}`}>{label}</span>
     </button>
   )
 }
@@ -117,42 +120,98 @@ interface SceneProps {
   onFallback: () => void
 }
 
+/**
+ * Frames the exhibit when the canvas is first sized, and again the moment the
+ * model has been measured.
+ *
+ * Two passes because the first one happens before there is anything to
+ * measure, so it can only frame the unit sphere the exhibit normalises to -
+ * which is the fit that left tall pieces small and riding high. Both happen
+ * within the first moments of the page; after that the camera belongs to
+ * OrbitControls and re-fitting would yank the view out of wherever the
+ * visitor had rotated it to.
+ */
+function InitialFit({
+  controlsRef,
+  bounds,
+}: {
+  controlsRef: React.RefObject<Controls | null>
+  bounds: ExhibitBounds | null
+}) {
+  const camera = useThree((s) => s.camera)
+  const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
+  const framed = useRef(false)
+
+  useEffect(() => {
+    if (framed.current || width === 0 || height === 0) return
+    const cam = camera as PerspectiveCamera
+    if (!cam.isPerspectiveCamera) return
+    // Only stop re-fitting once the real silhouette has been framed.
+    if (bounds) framed.current = true
+
+    const target = frameExhibit({
+      cam,
+      aspect: width / height,
+      margin: VIEWER_FIT,
+      direction: VIEW_DIRECTIONS.hero,
+      bounds,
+    })
+
+    const controls = controlsRef.current
+    if (controls && target) {
+      controls.target.copy(target)
+      controls.update()
+    }
+  }, [camera, width, height, controlsRef, bounds])
+
+  return null
+}
+
 function Scene({ product, controlsRef, goal, autoRotate, showHotspots, hotspotEls, onFallback }: SceneProps) {
-  const meta = MODEL_META[product.kind]
-  const anchors = ANCHORS[product.kind]
-  const grounded = GROUNDED.includes(product.kind)
   const modelRef = useRef<Group>(null)
+  const [bounds, setBounds] = useState<ExhibitBounds | null>(null)
+  const [loaded, setLoaded] = useState(false)
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => { invalidate() }, [invalidate, product.id])
 
+  const onBounds = useCallback((b: ExhibitBounds) => setBounds(b), [])
+  const markLoaded = useCallback(() => setLoaded(true), [])
+  const anchors = useMemo(() => anchorsFor(bounds), [bounds])
+  const floor = bounds?.floor ?? -1
+
   return (
     <>
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 8, 5]} intensity={1.8} />
-      <directionalLight position={[-6, 3, -4]} intensity={0.8} color="#7aa7ff" />
-      <pointLight position={[0, -1.5, 0]} intensity={26} distance={9} color={product.accent} />
+      {/* A clean studio rig. No coloured uplight, no glowing plinth and no
+          drifting sparkles: those read as a game menu, and on a product page
+          they fight the thing being sold. */}
+      <StudioLights accent={product.accent} />
       <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2.4} position={[0, 5, -6]} scale={[12, 5, 1]} />
-        <Lightformer form="rect" intensity={1.6} position={[-6, 1, 3]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} color="#6aa8ff" />
-        <Lightformer form="rect" intensity={1.2} position={[6, 2, 4]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} color={product.accent} />
-        <Lightformer form="ring" intensity={1.5} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={4} />
+        <Lightformer form="rect" intensity={2.2} position={[0, 5, -6]} scale={[12, 5, 1]} />
+        <Lightformer form="rect" intensity={1.4} position={[-6, 1, 3]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} color="#dfeaff" />
+        <Lightformer form="rect" intensity={1.0} position={[6, 2, 4]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} color={product.accent} />
+        <Lightformer form="ring" intensity={1.4} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={4} />
       </Environment>
 
-      <Platform accent={product.accent} />
-      <Sparkles count={70} scale={[8, 5, 8]} size={2.2} speed={0.35} color={product.accent} opacity={0.7} />
+      {/* Measured, not guessed: every product ends up the same size on screen
+          and standing on the floor rather than hovering over it. */}
+      <group ref={modelRef}>
+        <Exhibit revision={loaded ? 1 : 0} onBounds={onBounds}>
+          <ModelLoader product={product} onLoaded={markLoaded} onFallback={onFallback} procedural={false} />
+        </Exhibit>
+      </group>
 
-      <Float speed={1.4} rotationIntensity={grounded ? 0 : 0.05} floatIntensity={grounded ? 0 : 0.3} floatingRange={[-0.05, 0.1]}>
-        <group ref={modelRef} position={[0, meta.lift, 0]} scale={meta.scale}>
-          <ModelLoader product={product} onFallback={onFallback} />
-        </group>
-      </Float>
+      {/* The only thing under the piece is its own shadow. */}
+      <ContactShadows position={[0, floor - 0.02, 0]} scale={5} opacity={0.5} blur={2.6} far={3} resolution={512} />
+
       <HotspotProjector groupRef={modelRef} anchors={anchors} els={hotspotEls} enabled={showHotspots} />
 
       <OrbitControls
         ref={controlsRef} makeDefault enablePan={false} enableDamping dampingFactor={0.08}
-        minDistance={3.5} maxDistance={16} maxPolarAngle={Math.PI * 0.62}
-        autoRotate={autoRotate} autoRotateSpeed={0.9} target={ORBIT_TARGET}
+        minDistance={1.6} maxDistance={7} maxPolarAngle={Math.PI * 0.62}
+        autoRotate={autoRotate} autoRotateSpeed={0.9} target={[0, 0, 0]}
       />
+      <InitialFit controlsRef={controlsRef} bounds={bounds} />
       <CameraRig goal={goal} controlsRef={controlsRef} />
     </>
   )
@@ -162,7 +221,7 @@ function Scene({ product, controlsRef, goal, autoRotate, showHotspots, hotspotEl
 function ViewerFallback({ product, message }: { product: Product; message: string }) {
   return (
     <div className="relative h-full w-full">
-      <ProductArt kind={product.kind} accent={product.accent} title={product.name} />
+      <ProductStage accent={product.accent} loading={false} label={product.name} />
       <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-bg/85 px-4 py-3 text-sm backdrop-blur">
         <TriangleAlert size={18} className="shrink-0 text-amber-300" />{message}
       </div>
@@ -192,8 +251,21 @@ export default function ThreeDViewer({ product, view, onViewChange }: Props) {
 
   const flyTo = useCallback((pos: V3) => { goalId.current += 1; setGoal({ pos, id: goalId.current }) }, [])
 
+  /*
+   * Swinging to another view keeps however far out the visitor has zoomed:
+   * only the direction changes. The old presets carried a baked distance, so
+   * every thumbnail click also yanked the zoom back to one fixed value.
+   */
+  const flyToView = useCallback((k: ViewKey) => {
+    const c = controlsRef.current
+    const distance = c ? c.object.position.distanceTo(c.target) : VIEWER_FIT * 3
+    const d = new Vector3(...VIEW_DIRECTIONS[k]).normalize().multiplyScalar(distance)
+    goalId.current += 1
+    setGoal({ pos: [d.x, d.y, d.z], id: goalId.current })
+  }, [])
+
   // thumbnails / external view changes move the camera
-  useEffect(() => { flyTo(VIEW_PRESETS[view].position) }, [view, flyTo])
+  useEffect(() => { flyToView(view) }, [view, flyToView])
 
   useEffect(() => {
     const onChange = () => setNativeFull(document.fullscreenElement === wrapRef.current)
@@ -221,19 +293,19 @@ export default function ThreeDViewer({ product, view, onViewChange }: Props) {
     const c = controlsRef.current
     if (!c) return
     const offset = c.object.position.clone().sub(c.target)
-    offset.setLength(MathUtils.clamp(offset.length() * factor, 3.5, 16))
+    offset.setLength(MathUtils.clamp(offset.length() * factor, 1.6, 7))
     const p = offset.add(c.target)
     flyTo([p.x, p.y, p.z])
   }
-  const reset = () => { onViewChange('hero'); flyTo(VIEW_PRESETS.hero.position); setActiveIdx(null) }
+  const reset = () => { onViewChange('hero'); flyToView('hero'); setActiveIdx(null) }
 
   const hotspots = product.hotspots ?? []
   const active = activeIdx !== null ? hotspots[activeIdx] : undefined
-  const tool = 'grid h-11 w-11 place-items-center rounded-full border border-line bg-bg/70 text-white backdrop-blur transition hover:border-neon hover:bg-brand/30'
+  const tool = 'grid h-11 w-11 place-items-center rounded-full border border-line bg-bg/70 text-ink backdrop-blur transition hover:border-neon hover:bg-brand/30'
 
   return (
     <div ref={wrapRef} onPointerEnter={() => setHovering(true)} onPointerLeave={() => setHovering(false)}
-      className={`glass glow-border relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_60%,rgba(22,119,255,.22),transparent_65%)] ${isFull ? (pseudoFull ? 'fixed inset-0 z-[60] h-screen rounded-none' : 'h-screen rounded-none') : 'h-[62vh] min-h-[440px] rounded-3xl'}`}>
+      className={`glass glow-border relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_55%,rgba(29,106,116,.35),transparent_70%)] ${isFull ? (pseudoFull ? 'fixed inset-0 z-[60] h-screen rounded-none' : 'h-screen rounded-none') : 'h-[62vh] min-h-[440px] rounded-3xl'}`}>
       {product.sketchfabUrl && (
         <div className="absolute left-4 top-4 z-20 flex items-center gap-1 rounded-full border border-line bg-bg/80 p-1 backdrop-blur">
           <button
@@ -262,7 +334,7 @@ export default function ThreeDViewer({ product, view, onViewChange }: Props) {
         />
       ) : webgl ? (
         <ErrorBoundary fallback={<ViewerFallback product={product} message="The 3D renderer hit a problem, so a static preview is shown instead." />}>
-          <Canvas camera={{ position: VIEW_PRESETS.hero.position, fov: 38, near: 0.1, far: 100 }} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }} aria-label={`Interactive 3D model of ${product.name}`}>
+          <Canvas camera={{ position: [2.4, 1.0, 2.7], fov: 38, near: 0.05, far: 100 }} dpr={[1, 1.75]} gl={{ antialias: true, powerPreference: 'high-performance' }} aria-label={`Interactive 3D model of ${product.name}`}>
             <Suspense fallback={null}>
               <Scene product={product} controlsRef={controlsRef} goal={goal} autoRotate={autoRotate && activeIdx === null && !hovering} showHotspots={showHotspots}
                 hotspotEls={hotspotEls} onFallback={() => setGlbFailed(true)} />
@@ -329,7 +401,7 @@ export default function ThreeDViewer({ product, view, onViewChange }: Props) {
       {!active && webgl && (
         <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs text-muted">Drag to rotate · Scroll or pinch to zoom{hotspots.length > 0 && showHotspots ? ' · Tap a point for details' : ''}</p>
       )}
-      {glbFailed && <p className="absolute bottom-12 left-4 rounded-lg bg-bg/80 px-3 py-1.5 text-xs text-amber-200">The model file couldn’t be loaded — showing the built-in model.</p>}
+      {glbFailed && <p className="absolute bottom-12 left-4 rounded-lg bg-bg/80 px-3 py-1.5 text-xs text-amber-200">The model file couldn’t be loaded. Please try again later.</p>}
     </div>
   )
 }

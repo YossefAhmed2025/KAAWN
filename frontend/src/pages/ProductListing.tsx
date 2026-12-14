@@ -73,7 +73,7 @@ export default function ProductListing() {
         <SearchBar value={q} onChange={(v) => setParam('q', v)} placeholder={category ? `Search in ${category.name}…` : 'Search all products…'} className="flex-1" />
         <label className="flex items-center gap-2 text-sm text-muted">
           <span className="whitespace-nowrap">Sort by:</span>
-          <select value={sort} onChange={(e) => setParam('sort', e.target.value)} className="rounded-full border border-line bg-card px-4 py-3 text-sm text-white focus:border-neon focus:outline-none">
+          <select value={sort} onChange={(e) => setParam('sort', e.target.value)} className="rounded-full border border-line bg-card px-4 py-3 text-sm text-ink focus:border-neon focus:outline-none">
             {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </label>

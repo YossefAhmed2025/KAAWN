@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    /* The integration suite talks to the API over real HTTP and reads an
+       untyped JSON envelope back. Full strictness there buys nothing: it would
+       only add optional chaining around the very values each test asserts on,
+       which is what hides a regression rather than surfacing it. The code that
+       ships is still checked at full strength by `tsconfig.check.json`. */
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["tests/**/*.ts", "src/**/*.ts"]
+}

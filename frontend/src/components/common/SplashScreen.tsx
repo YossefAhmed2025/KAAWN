@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LogoMark } from './Logo'
 
 export default function SplashScreen() {
   const [leaving, setLeaving] = useState(false)
@@ -44,7 +45,7 @@ export default function SplashScreen() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(640px 420px at 50% 45%, rgba(22, 119, 255, 0.22), transparent 65%), radial-gradient(480px 320px at 55% 55%, rgba(104, 59, 255, 0.16), transparent 70%)',
+            'radial-gradient(640px 420px at 50% 45%, rgba(20, 80, 92, 0.55), transparent 65%), radial-gradient(480px 320px at 55% 55%, rgba(224, 169, 94, 0.18), transparent 70%)',
         }}
       />
 
@@ -52,17 +53,10 @@ export default function SplashScreen() {
       <div className="relative mb-8 grid h-36 w-36 place-items-center">
         <span className="absolute inset-0 animate-[spin_10s_linear_infinite] rounded-full border border-electric/35 border-t-neon" />
         <span className="absolute inset-3 animate-[spin_6s_linear_infinite_reverse] rounded-full border border-violet/40 border-b-electric" />
-        <span className="absolute inset-6 rounded-full border border-line bg-card/70 shadow-[0_0_40px_rgba(0,200,255,0.25)] backdrop-blur-md" />
-        <svg viewBox="0 0 64 64" className="relative h-12 w-12" aria-hidden="true">
-          <defs>
-            <linearGradient id="splash-logo" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#00e5ff" />
-              <stop offset="100%" stopColor="#683bff" />
-            </linearGradient>
-          </defs>
-          <polygon points="32,4 58,19 58,45 32,60 6,45 6,19" fill="none" stroke="url(#splash-logo)" strokeWidth="3" />
-          <path d="M22 20 V44 M22 32 L40 20 M27 30 L42 44" fill="none" stroke="url(#splash-logo)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span className="absolute inset-6 rounded-full border border-line bg-card/70 shadow-[0_0_40px_rgba(224,169,94,0.28)] backdrop-blur-md" />
+        {/* The official monogram, same component the navbar uses, so there is
+            one source of truth for the mark. */}
+        <LogoMark size={48} className="relative" />
       </div>
 
       <h1 className="font-tech text-4xl font-bold tracking-[0.28em] text-gradient sm:text-5xl">KAWN</h1>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import ProductArt from '../../art/ProductArt'
+import ProductModelPreview from '../../products/ProductModelPreview'
 import ChapterHead from './ChapterHead'
 import { chapters, resolveProducts } from '../content'
 import { formatPrice } from '../../../utils/format'
@@ -60,7 +60,7 @@ export default function ChapterMobility() {
                 transform: i === active ? 'scale(1)' : 'scale(1.06)',
               }}
             >
-              <ProductArt kind={product.kind} accent={product.accent} title={product.name} scene />
+              <ProductModelPreview product={product} scene />
             </div>
           ))}
 
@@ -109,7 +109,7 @@ export default function ChapterMobility() {
               onClick={() => setActive(i)}
               className="k-panel group/tab relative flex-1 overflow-hidden rounded-2xl px-5 py-4 text-left transition-colors duration-500 hover:bg-white/[0.1]"
               style={{
-                borderColor: i === active ? 'rgba(214,248,76,0.55)' : undefined,
+                borderColor: i === active ? 'rgba(224,169,94,0.55)' : undefined,
               }}
             >
               <span className="k-index text-xs">{String(i + 1).padStart(2, '0')}</span>

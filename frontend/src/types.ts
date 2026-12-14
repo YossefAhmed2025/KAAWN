@@ -48,7 +48,7 @@ export interface Product {
 
 export interface CartLine { productId: string; quantity: number }
 
-export type OrderStatus = 'placed' | 'processing' | 'shipped' | 'delivered'
+/* OrderStatus now mirrors the API's enum; see `lib/orders.ts`. */
 
 export interface Customer {
   fullName: string
@@ -60,12 +60,9 @@ export interface Customer {
   postalCode: string
 }
 
-export interface Order {
-  id: string
-  placedAt: number
-  customer: Customer
-  items: { productId: string; name: string; price: number; quantity: number; kind: ModelKind; accent: string }[]
-  subtotal: number
-  shipping: number
-  total: number
-}
+/*
+ * `Order` is deliberately not declared here. Orders are API records, and their
+ * type is generated from what the server actually returns, in `lib/orders.ts`.
+ * A second, hand-written Order shape in this file is how a UI ends up reading
+ * `order.total` as a number when the API sends a decimal string.
+ */

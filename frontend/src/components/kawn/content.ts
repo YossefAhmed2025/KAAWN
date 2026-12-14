@@ -30,22 +30,15 @@ export const hero = {
 export const about = {
   eyebrow: 'About KAWN',
   headline: ['Beyond what exists.', 'Into what comes next.'],
-  body: 'KAWN is a futuristic digital exhibition where innovation meets imagination. We bring together extraordinary products, intelligent robots, and groundbreaking ideas in one immersive experience, allowing you to explore, interact with, and discover the future.',
+  body: 'Five departments of what comes next. Every piece staged, lit, and turnable in three dimensions.',
   stats: [
-    { value: '7', label: 'Collections' },
-    { value: '24', label: 'Exhibits' },
+    { value: '5', label: 'Departments' },
+    { value: '21', label: 'Exhibits' },
     { value: '3D', label: 'Every piece' },
   ],
-  notes: [
-    {
-      title: 'An exhibition, not a catalogue',
-      body: 'Every piece is staged, lit and explained before it is ever priced.',
-    },
-    {
-      title: 'Inspect before you decide',
-      body: 'Turn any exhibit in three dimensions and read what each part does.',
-    },
-  ],
+  /* Claims, not paragraphs. The section is meant to be read in a glance, so
+     each of these has to survive on its own line. */
+  notes: ['An exhibition, not a catalogue', 'Inspect before you decide'],
 }
 
 export interface Chapter {
@@ -74,8 +67,8 @@ export const chapters: Chapter[] = [
     eyebrow: 'Intelligent Robots',
     title: 'Machines that read the room.',
     body: 'Autonomous systems built to work beside people rather than behind a fence. They map a space, decide what matters in it, and act — without waiting on a server a continent away.',
-    products: ['atlas-mate-h1', 'armx-precision', 'scout-companion'],
-    cta: { label: 'Explore Robotics', href: '/category/robotics' },
+    products: ['atlas-mate-h1', 'teal-v2-humanoid', 'scout-companion'],
+    cta: { label: 'Explore Robots', href: '/category/robots' },
     secondary: { label: 'View Collection', href: '/categories' },
   },
   {
@@ -84,7 +77,7 @@ export const chapters: Chapter[] = [
     eyebrow: 'Future Mobility',
     title: 'Movement, rebuilt from the battery outward.',
     body: 'Vehicles designed around their drivetrain instead of inheriting a century of engine-bay compromises. Lower, quieter, and aware of the road ahead.',
-    products: ['skydrive-x1', 'maglev-transit', 'hoverbike-pro'],
+    products: ['vector-gt', 'lumina-executive-ev', 'halcyon-coupe'],
     cta: { label: 'Explore Mobility', href: '/category/future-transportation' },
   },
   {
@@ -93,8 +86,8 @@ export const chapters: Chapter[] = [
     eyebrow: 'Smart Energy',
     title: 'Generation that pays attention.',
     body: 'Panels that follow the light, cells that hold the afternoon for the evening, and software that decides where every watt is worth most.',
-    products: ['aerogen-tower', 'fusion-cell-mini', 'windspire-v2'],
-    cta: { label: 'Explore Energy', href: '/category/climate-energy' },
+    products: ['heliospire-hybrid-tower', 'solarfield-array', 'windspire-v2'],
+    cta: { label: 'Explore Energy', href: '/category/renewable-energy' },
   },
   {
     id: 'chapter-04',
@@ -102,19 +95,9 @@ export const chapters: Chapter[] = [
     eyebrow: 'Smart Living',
     title: 'Rooms that respond before you ask.',
     body: 'A home that understands context — who is in, what the hour is, what the weather is doing — and adjusts light, climate and power without a single command.',
-    products: ['aura-habitat', 'lumen-core', 'terra-pod', 'vision-lens-pro'],
+    products: ['vida-home-console', 'lumen-bedside-hub', 'voltan-smart-radiator', 'r3-home-robot'],
     cta: { label: 'Explore Smart Living', href: '/category/smart-homes' },
     secondary: { label: 'View Collection', href: '/categories' },
-  },
-  {
-    id: 'chapter-05',
-    index: '05',
-    eyebrow: 'Featured Innovations',
-    title: 'The pieces that define the exhibition.',
-    body: 'A closing room for the work that sits furthest ahead — the exhibits visitors come back for.',
-    products: ['neurolink-halo', 'exo-titan', 'nova-habitat-ring'],
-    cta: { label: 'Enter the Exhibition', href: '/exhibition' },
-    secondary: { label: 'Browse Everything', href: '/products' },
   },
 ]
 
@@ -124,10 +107,11 @@ export const footer = {
     {
       title: 'Explore',
       links: [
-        { label: 'Robotics', href: '/category/robotics' },
+        { label: 'Robots', href: '/category/robots' },
         { label: 'Future Transportation', href: '/category/future-transportation' },
-        { label: 'Climate & Energy', href: '/category/climate-energy' },
+        { label: 'Renewable Energy', href: '/category/renewable-energy' },
         { label: 'Smart Homes', href: '/category/smart-homes' },
+        { label: 'Medical Devices', href: '/category/medical-devices' },
       ],
     },
     {

@@ -8,6 +8,11 @@ import ProductListing from './pages/ProductListing'
 import ProductDetails from './pages/ProductDetails'
 import NotFound from './pages/NotFound'
 
+/* Auth is its own full-bleed brand page, so it is split out of the main
+   bundle with the other routes nobody needs on a first visit. */
+const Login = lazy(() => import('./pages/Login'))
+const SignUp = lazy(() => import('./pages/SignUp'))
+
 // Heavier routes are code-split so the Three.js bundle only loads when needed.
 const Exhibition = lazy(() => import('./pages/Exhibition'))
 const Cart = lazy(() => import('./pages/Cart'))
@@ -42,6 +47,8 @@ export default function App() {
             <Route path="checkout" element={<Checkout />} />
             <Route path="order-success/:orderId" element={<OrderSuccess />} />
             <Route path="dashboard/*" element={<Dashboard />} />
+            <Route path="login" element={<Login />} />
+            <Route path="signup" element={<SignUp />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
