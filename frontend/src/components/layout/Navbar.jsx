@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { FolderKanban, Home as HomeIcon, Info, Mail, Moon, Search, ShoppingCart, Sun, User } from 'lucide-react'
+import {
+  Box,
+  FolderKanban,
+  Home as HomeIcon,
+  Info,
+  Mail,
+  Moon,
+  Search,
+  ShoppingCart,
+  Sparkles,
+  Sun,
+  User,
+} from 'lucide-react'
 import { LogoMark } from '../common/Logo'
 import CircleButton from '../common/CircleButton'
 import PillNav from '../reactbits/PillNav'
@@ -22,6 +34,16 @@ const navItems = [
     label: 'Collections',
     href: '/categories',
     icon: <FolderKanban />,
+  },
+  {
+    label: 'Exhibition',
+    href: '/exhibition',
+    icon: <Sparkles />,
+  },
+  {
+    label: 'Products',
+    href: '/products',
+    icon: <Box />,
   },
   {
     label: 'Contact',
@@ -94,12 +116,18 @@ export default function Navbar() {
       observer?.disconnect()
     }
   }, [pathname, syncSection])
+  /* A product page belongs to the listing, and a single exhibit to the
+     exhibition, so the parent link stays lit while you are inside one. */
   const activeHref =
     pathname === '/categories' || pathname.startsWith('/category/')
       ? '/categories'
-      : pathname === '/'
-        ? SECTION_HREF[visibleSection]
-        : ''
+      : pathname === '/products' || pathname.startsWith('/product/')
+        ? '/products'
+        : pathname.startsWith('/exhibition')
+          ? '/exhibition'
+          : pathname === '/'
+            ? SECTION_HREF[visibleSection]
+            : ''
   const handleItemClick = (item, _index, event) => {
     if (pathname !== '/' || !item.href) return
     const sectionMap = {
@@ -163,9 +191,17 @@ export default function Navbar() {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[80] px-3 pt-3 sm:px-5 sm:pt-4">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto w-full max-w-7xl">
+          {/*
+            On scroll the bar condenses: it gives back a little width, tightens
+            its padding and firms up its surface. The page is the subject once
+            you are reading it, so the nav steps back rather than sitting at
+            full presence over the content.
+           */}
           <div
-            className="pointer-events-auto relative flex items-center gap-2 rounded-full py-1.5 pl-2 pr-2 transition-[background,box-shadow] duration-500 sm:gap-4 sm:pl-3 sm:pr-3"
+            className={`kawn-nav-shell pointer-events-auto relative mx-auto flex items-center gap-2 rounded-full transition-all duration-500 ease-out sm:gap-4 ${
+              scrolled ? 'max-w-5xl py-1 pl-1.5 pr-1.5 sm:pl-2 sm:pr-2' : 'max-w-7xl py-1.5 pl-2 pr-2 sm:pl-3 sm:pr-3'
+            }`}
             style={{
               background: shellSurface,
               boxShadow: shellShadow,

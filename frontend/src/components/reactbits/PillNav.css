@@ -483,11 +483,43 @@
 }
 
 /*
+ * The links spread across the bar rather than bunching against the logo.
+ *
+ * The space goes BETWEEN the items; the items keep their label width. Giving
+ * each slot `flex: 1` instead would make all six the same ~150px and leave
+ * every label marooned in an empty slab, with the hover highlight morphing
+ * across the whole slot on each move. With space-between the highlight stays
+ * label-sized and only its travel changes.
+ */
+.kawn-pill-nav .pill-nav__bar,
+.kawn-pill-nav .pill-nav__track {
+  width: 100%;
+}
+
+/* `.pill-nav__track >` on purpose: the hidden measure block reuses the same
+   list class, and its natural width is what the collapse logic compares
+   against the space available. Stretching that copy to 100% would make the
+   nav think it always fits and never fold into the burger. */
+.kawn-pill-nav .pill-nav__track > .pill-nav__list {
+  width: 100%;
+  justify-content: space-between;
+  gap: clamp(2px, 1.2vw, 26px);
+}
+
+/*
  * The collapsed menu is the exception. It drops BELOW the bar, over the page,
  * so it is the one part that still needs a surface of its own - `surface=none`
  * leaves it transparent and the links end up floating over the hero text.
  */
+/*
+ * The panel is `left: 0; right: 0`, so it takes the width of the nav root -
+ * and once the shell shrinks to fit its collapsed contents that root is only
+ * as wide as the logo and the burger. The labels then ran outside their own
+ * background ("Home" clipped to "Hom"). A floor wide enough for the longest
+ * label keeps it readable whatever the bar collapses to.
+ */
 .kawn-pill-nav .pill-nav__panel {
+  min-width: max(13rem, 100%);
   background: linear-gradient(180deg, rgba(14, 62, 72, 0.96), rgba(10, 46, 54, 0.98));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),

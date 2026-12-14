@@ -351,3 +351,17 @@ html[data-theme="light"] .kawn-section-divider::after {
 
 input, select, textarea { color-scheme: dark; }
 :focus-visible { outline: 2px solid var(--color-neon); outline-offset: 2px; }
+
+/*
+ * The header shell follows the nav's own collapsed state.
+ *
+ * Once PillNav folds into a burger the bar holds only a logo, that burger and
+ * four icons, and a full-width shell leaves a long empty stretch between them.
+ * `:has()` lets the shell shrink to its content at exactly the width the nav
+ * decides to fold - which is measured, not a breakpoint, so a hard media query
+ * would always be slightly wrong.
+ */
+.kawn-nav-shell:has(.pill-nav[data-collapsed]) {
+  width: fit-content;
+  margin-inline: auto;
+}
