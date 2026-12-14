@@ -3,6 +3,11 @@ import { useTheme } from '../../store'
 /**
  * Circular glass button matching PillNav's logo orb:
  * frosted glass surface, lit inner rim, and 360° icon spin on hover.
+ *
+ * `bare` drops the surface, rim and shadow and leaves only the icon with a
+ * hover tint. It exists for the navbar, where these sit *inside* the glass bar
+ * rather than floating beside it - a glass orb on a glass bar reads as two
+ * stacked panels and makes the row look cluttered.
  */
 export default function CircleButton({
   as: Component = 'button',
@@ -10,13 +15,14 @@ export default function CircleButton({
   className = '',
   size = 'md',
   barColor,
+  bare = false,
   onPointerEnter,
   ...rest
 }) {
   const iconRef = useRef(null)
   const theme = useTheme((s) => s.theme)
   const isLight = theme === 'light'
-  const dim = size === 'sm' ? 'h-9 w-9' : 'h-11 w-11'
+  const dim = size === 'sm' ? 'h-9 w-9' : bare ? 'h-10 w-10' : 'h-11 w-11'
   const surface =
     barColor ??
     (isLight
@@ -47,10 +53,29 @@ export default function CircleButton({
       },
     )
   }
+  const ink = isLight ? 'text-[#0c3640]' : 'text-[#f7efe3]'
+
+  if (bare) {
+    return (
+      <Component
+        onPointerEnter={handleEnter}
+        className={`group relative inline-grid shrink-0 place-items-center rounded-full transition-colors duration-300 ${dim} ${ink} ${
+          isLight ? 'hover:bg-[rgba(12,54,64,0.08)]' : 'hover:bg-[rgba(255,255,255,0.10)]'
+        } ${className}`}
+        {...(Component === 'button' && rest.type === undefined ? { type: 'button' } : null)}
+        {...rest}
+      >
+        <span ref={iconRef} className="relative z-10 grid place-items-center">
+          {children}
+        </span>
+      </Component>
+    )
+  }
+
   return (
     <Component
       onPointerEnter={handleEnter}
-      className={`group relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full transition-transform duration-300 hover:scale-105 ${dim} ${isLight ? 'text-[#0c3640]' : 'text-[#f7efe3]'} ${className}`}
+      className={`group relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full transition-transform duration-300 hover:scale-105 ${dim} ${ink} ${className}`}
       style={{
         background: surface,
         boxShadow: shadow,

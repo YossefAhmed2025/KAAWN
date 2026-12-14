@@ -461,22 +461,48 @@
 }
 
 /*
- * The KAWN bar is sized by its labels. It used to be stretched to the full
- * width of the header, which blew each of the four items up to ~190px and
- * left the labels marooned in wide empty slabs.
+ * The KAWN nav sits INSIDE the header's own glass bar (see Navbar.jsx), so it
+ * brings no surface of its own. Its blur, rim and shadow would otherwise stack
+ * on top of the shell's and draw a second pill outline around the links -
+ * glass on glass, which is what the single-bar layout exists to avoid.
+ *
+ * The items are still sized by their labels. Stretching them to the bar blew
+ * each of the four up to ~190px and left the labels marooned in empty slabs,
+ * with the sliding highlight rubber-banding a fifth of the screen on hover.
  */
 .kawn-pill-nav .pill-nav__bar,
 .kawn-pill-nav .pill-nav__logo,
 .kawn-pill-nav .pill-nav__toggle {
-  backdrop-filter: blur(16px) saturate(2) contrast(1.06);
-  -webkit-backdrop-filter: blur(16px) saturate(2) contrast(1.06);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .kawn-pill-nav .pill-nav__rim {
+  display: none;
+}
+
+/*
+ * The collapsed menu is the exception. It drops BELOW the bar, over the page,
+ * so it is the one part that still needs a surface of its own - `surface=none`
+ * leaves it transparent and the links end up floating over the hero text.
+ */
+.kawn-pill-nav .pill-nav__panel {
+  background: linear-gradient(180deg, rgba(14, 62, 72, 0.96), rgba(10, 46, 54, 0.98));
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+    0 26px 56px -24px rgba(6, 10, 20, 0.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+}
+
+html[data-theme='light'] .kawn-pill-nav .pill-nav__panel {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.97), rgba(247, 241, 231, 0.98));
+  box-shadow:
+    inset 0 0 0 1px rgba(12, 54, 64, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 24px 50px -22px rgba(12, 54, 64, 0.3);
 }
 
 /*
